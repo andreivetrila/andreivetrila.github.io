@@ -1,5 +1,5 @@
 ---
-import { projects } from '../data/site';
+import { projects, hueVars } from '../data/site';
 import { pulseZones, pulseBoosts } from '../data/pulse';
 
 // deterministic PRNG so the illustrations are identical on every build
@@ -140,7 +140,7 @@ const art: Record<string, string> = { 'study-assistant': artSearch(), 'connect-f
       </div>
 
       {projects.map((p) => (
-        <article class="panel proj" data-drop>
+        <article class="panel proj" data-drop style={hueVars(p.hue)}>
           <div class="card" data-tilt>
             <div class="card-in">
               <div class="meta">
@@ -202,7 +202,7 @@ const art: Record<string, string> = { 'study-assistant': artSearch(), 'connect-f
   .card {
     position: relative; z-index: 1;
     border-radius: 26px; padding: 1px;
-    background: linear-gradient(140deg, rgba(22, 21, 29,.22), rgba(22, 21, 29,.03) 40%, rgba(255, 74, 46,.18));
+    background: linear-gradient(140deg, rgba(22, 21, 29,.22), rgba(22, 21, 29,.03) 40%, color-mix(in oklab, var(--h, var(--accent)) 45%, transparent));
     box-shadow: 0 30px 80px rgba(22, 21, 29,.12), 0 2px 6px rgba(22, 21, 29,.06);
     transform-style: preserve-3d; will-change: transform;
   }
@@ -215,23 +215,24 @@ const art: Record<string, string> = { 'study-assistant': artSearch(), 'connect-f
   }
   .card-in::before {
     content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s;
-    background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 194, 26,.12), transparent 60%);
+    background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--h, var(--yellow)) 14%, transparent), transparent 60%);
   }
   .card:hover .card-in::before { opacity: 1; }
 
-  .top { display: flex; gap: 1rem; align-items: center; font-size: .8rem; color: var(--blue); }
+  .top { display: flex; gap: 1rem; align-items: center; font-size: .8rem; color: var(--h-ink, var(--blue)); }
+  .top::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--h); flex: none; }
   h3 { font-family: var(--display); font-size: clamp(2rem, 1.1rem + 2.6vw, 3.6rem); line-height: .92; letter-spacing: -0.015em; font-weight: 800; font-stretch: 84%; margin: .8rem 0 1rem; }
   .blurb { color: var(--paper); opacity: .85; margin: 0 0 1rem; max-width: 52ch; }
   .pts { list-style: none; margin: 0 0 1.2rem; padding: 0; }
   .pts li { position: relative; padding: .3rem 0 .3rem 1.4rem; color: var(--mute); font-size: .92rem; }
-  .pts li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-family: var(--mono); }
+  .pts li::before { content: '→'; position: absolute; left: 0; color: var(--h-ink, var(--accent)); font-family: var(--mono); }
   .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.4rem; }
   .links { display: flex; gap: .6rem; flex-wrap: wrap; }
 
-  .visual { position: relative; display: flex; flex-direction: column; justify-content: center; border-radius: 18px; background: radial-gradient(circle at 50% 40%, rgba(255, 194, 26,.1), transparent 70%), rgba(251, 251, 249,.7); border: 1px solid var(--line); padding: 1rem; overflow: hidden; }
+  .visual { position: relative; display: flex; flex-direction: column; justify-content: center; border-radius: 18px; background: radial-gradient(circle at 50% 40%, color-mix(in oklab, var(--h, var(--yellow)) 13%, transparent), transparent 70%), rgba(251, 251, 249,.7); border: 1px solid var(--line); padding: 1rem; overflow: hidden; }
   .visual svg { width: 100%; height: auto; transition: transform .8s var(--ease); }
   .metric { position: absolute; left: 1rem; bottom: 1rem; right: 1rem; display: flex; align-items: baseline; gap: .8rem; padding: .8rem 1rem; border-radius: 12px; background: rgba(251, 251, 249,.75); backdrop-filter: blur(8px); border: 1px solid var(--line); }
-  .mv { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.03em; color: var(--accent); white-space: nowrap; }
+  .mv { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.03em; color: var(--h-ink, var(--accent)); white-space: nowrap; }
   .ml { font-size: .7rem; color: var(--mute); }
   :global(.pulse-path) { animation: dash 1.6s linear infinite; }
   @keyframes dash { to { stroke-dashoffset: -16; } }
@@ -258,9 +259,9 @@ const art: Record<string, string> = { 'study-assistant': artSearch(), 'connect-f
       display: flex; align-items: center; gap: .8rem; position: absolute; left: var(--pad); right: var(--pad); bottom: 2rem;
       font-size: .72rem; color: var(--mute); z-index: 3;
     }
-    .hb-n { color: var(--accent); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+    .hb-n { color: var(--h-ink, var(--accent)); font-size: 1.1rem; font-variant-numeric: tabular-nums; transition: color .3s; }
     .hb-line { flex: 1; height: 2px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
-    .hb-line i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); box-shadow: 0 0 8px rgba(255, 74, 46,.6); }
+    .hb-line i { display: block; height: 100%; background: var(--h, var(--accent)); transform-origin: left; transform: scaleX(0); transition: background .3s; }
     .hb-k { text-transform: uppercase; letter-spacing: .12em; min-width: 18ch; text-align: right; }
   }
   @media (max-width: 899px) {
@@ -281,7 +282,7 @@ const art: Record<string, string> = { 'study-assistant': artSearch(), 'connect-f
   import { gsap, ScrollTrigger, reduced, lenis } from '../scripts/motion';
   import { Observer } from 'gsap/Observer';
   gsap.registerPlugin(Observer);
-  import { projects } from '../data/site';
+  import { projects, hueVars } from '../data/site';
 
   const work = document.querySelector<HTMLElement>('.work')!;
   const track = work.querySelector<HTMLElement>('.htrack')!;
@@ -334,7 +335,10 @@ const art: Record<string, string> = { 'study-assistant': artSearch(), 'connect-f
       let best = -1, bd = Infinity;
       panels.forEach((p, i) => { const r = p.getBoundingClientRect(); const d = Math.abs(r.left + r.width / 2 - innerWidth / 2); if (d < bd && d < innerWidth * 0.45) { bd = d; best = i; } });
       const n = best < 0 ? '00' : projects[best].index;
-      if (hbN.textContent !== n) { hbN.textContent = n; hbK.textContent = best < 0 ? 'selected work' : projects[best].kicker; }
+      if (hbN.textContent !== n) {
+        hbN.textContent = n; hbK.textContent = best < 0 ? 'selected work' : projects[best].kicker;
+        hbN.parentElement!.setAttribute('style', best < 0 ? '' : hueVars(projects[best].hue)); // counter takes the project's colour
+      }
     };
     gsap.ticker.add(label);
     // parallax inside the moving track

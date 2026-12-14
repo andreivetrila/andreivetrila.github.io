@@ -55,6 +55,97 @@ export function paintScene(ctx: CanvasRenderingContext2D, W: number, H: number, 
   });
 }
 
+/** Paint a procedural morning with hot-air balloons over patchwork fields: many separate, saturated hues
+    (every colour of the site palette), so a small k visibly has to merge balloons that look nothing alike. */
+export function paintBalloons(ctx: CanvasRenderingContext2D, W: number, H: number, seed = 7) {
+  const r = mulberry(seed);
+  // sky: sky blue -> pale -> warm horizon
+  const sky = ctx.createLinearGradient(0, 0, 0, H * 0.7);
+  sky.addColorStop(0, '#00a6d6');
+  sky.addColorStop(0.45, '#8fdcf2');
+  sky.addColorStop(0.8, '#e6f7f4');
+  sky.addColorStop(1, '#fff1cf');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  // low sun glow
+  const sun = ctx.createRadialGradient(W * 0.16, H * 0.5, 0, W * 0.16, H * 0.5, W * 0.35);
+  sun.addColorStop(0, 'rgba(255,236,170,.95)');
+  sun.addColorStop(0.25, 'rgba(255,214,120,.45)');
+  sun.addColorStop(1, 'rgba(255,214,120,0)');
+  ctx.fillStyle = sun; ctx.fillRect(0, 0, W, H);
+  // soft clouds
+  for (let i = 0; i < 6; i++) {
+    const cx = r() * W, cy = H * (0.08 + r() * 0.32), cw = W * (0.1 + r() * 0.12);
+    for (let j = 0; j < 5; j++) {
+      const x = cx + (j - 2) * cw * 0.28, y = cy + (r() - 0.5) * cw * 0.12, rad = cw * (0.22 + r() * 0.18);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, rad, rad * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // rolling hills, back to front
+  const hills = ['#a9e4c0', '#6fcf95', '#2fb866', '#16964f', '#0d7a3f'];
+  const ridgeY: ((x: number) => number)[] = [];
+  hills.forEach((col, i) => {
+    const base = H * (0.55 + i * 0.075), amp = H * (0.06 - i * 0.006);
+    const f1 = 1 + r() * 1.5, p1 = r() * 10, f2 = 3 + r() * 3, p2 = r() * 10;
+    const y = (x: number) => base - amp * (Math.sin((x / W) * f1 * Math.PI + p1) + 0.4 * Math.sin((x / W) * f2 * Math.PI + p2));
+    ridgeY.push(y);
+    const g = ctx.createLinearGradient(0, base - amp * 1.4, 0, H);
+    g.addColorStop(0, col); g.addColorStop(1, '#0a5c30');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 4) ctx.lineTo(x, y(x));
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  });
+  // patchwork fields on the nearest hill: rapeseed, lavender, wheat, young green
+  const near = ridgeY[ridgeY.length - 1];
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 4) ctx.lineTo(x, near(x));
+  ctx.lineTo(W, H); ctx.closePath(); ctx.clip();
+  const crops = ['#ffd21a', '#a57cff', '#f3c46b', '#4cc36f', '#ffd21a', '#8b5cf6', '#e9b44c'];
+  let x0 = -W * 0.1;
+  while (x0 < W * 1.1) {
+    const w = W * (0.12 + r() * 0.14), col = crops[Math.floor(r() * crops.length)];
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(x0, H); ctx.lineTo(x0 + w * 0.35, H * 0.82); ctx.lineTo(x0 + w * 1.35, H * 0.82); ctx.lineTo(x0 + w, H); ctx.closePath(); ctx.fill();
+    // furrows
+    ctx.strokeStyle = 'rgba(0,0,0,.08)'; ctx.lineWidth = 1;
+    for (let k = 1; k < 6; k++) { const u = k / 6; ctx.beginPath(); ctx.moveTo(x0 + w * u, H); ctx.lineTo(x0 + w * 0.35 + w * u, H * 0.82); ctx.stroke(); }
+    x0 += w;
+  }
+  ctx.restore();
+  // balloons: far (small, hazed) to near (large)
+  const pairs: [string, string][] = [['#ff4a2e', '#ffc21a'], ['#2b59ff', '#fbfbf9'], ['#8b3dff', '#00b2d6'], ['#12b05a', '#ffe15a'], ['#ff4a2e', '#fbfbf9'], ['#00b2d6', '#2b59ff'], ['#ffc21a', '#8b3dff'], ['#ff7a5c', '#12b05a']];
+  const spots = [[0.78, 0.2, 18], [0.44, 0.14, 15], [0.92, 0.42, 13], [0.3, 0.36, 24], [0.6, 0.3, 34], [0.12, 0.2, 21], [0.84, 0.13, 40], [0.48, 0.5, 46]];
+  spots.forEach(([u, v, R], i) => {
+    const cx = u * W, cy = v * H, [a, b] = pairs[i % pairs.length];
+    const env = new Path2D();
+    env.moveTo(cx, cy - R);
+    env.bezierCurveTo(cx + R * 1.38, cy - R, cx + R * 1.18, cy + R * 0.75, cx + R * 0.22, cy + R * 1.32);
+    env.lineTo(cx - R * 0.22, cy + R * 1.32);
+    env.bezierCurveTo(cx - R * 1.18, cy + R * 0.75, cx - R * 1.38, cy - R, cx, cy - R);
+    // ropes and basket
+    ctx.strokeStyle = 'rgba(60,40,30,.7)'; ctx.lineWidth = Math.max(0.6, R * 0.03);
+    ctx.beginPath(); ctx.moveTo(cx - R * 0.2, cy + R * 1.3); ctx.lineTo(cx - R * 0.13, cy + R * 1.62); ctx.moveTo(cx + R * 0.2, cy + R * 1.3); ctx.lineTo(cx + R * 0.13, cy + R * 1.62); ctx.stroke();
+    ctx.fillStyle = '#7a4a26'; ctx.fillRect(cx - R * 0.15, cy + R * 1.6, R * 0.3, R * 0.24);
+    // gores: nested vertical ellipses in two alternating colours
+    ctx.save(); ctx.clip(env);
+    const n = 7;
+    for (let j = n; j >= 1; j--) {
+      ctx.fillStyle = j % 2 ? a : b;
+      ctx.beginPath(); ctx.ellipse(cx, cy + R * 0.15, (R * 1.3 * j) / n, R * 1.4, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // light from the low sun (left), shade on the right
+    const sh = ctx.createLinearGradient(cx - R, cy - R, cx + R * 1.2, cy + R);
+    sh.addColorStop(0, 'rgba(255,255,255,.35)'); sh.addColorStop(0.45, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(20,10,40,.35)');
+    ctx.fillStyle = sh; ctx.fill(env);
+    ctx.restore();
+    // distance haze for the small ones
+    if (R < 26) { ctx.save(); ctx.globalAlpha = (26 - R) / 40; ctx.fillStyle = '#bfe9f5'; ctx.fill(env); ctx.restore(); }
+  });
+}
+
 export class KMeans {
   samples: RGB[] = [];
   centroids: RGB[] = [];

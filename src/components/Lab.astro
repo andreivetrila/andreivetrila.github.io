@@ -14,11 +14,11 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
     </div>
 
     <!-- ===================== EXP 01 · K-MEANS ===================== -->
-    <article class="exp" id="lab-kmeans" data-reveal>
+    <article class="exp" id="lab-kmeans" data-reveal style="--x:var(--cyan); --x-on:var(--paper)">
       <header class="exp-bar mono"><span class="tag">EXP-01</span> k-means colour quantization <span class="sp"></span><span class="live"><i></i>live</span></header>
       <div class="exp-grid">
         <div class="notes">
-          <h3>Compress a sunset into <var>k</var> colours.</h3>
+          <h3>Compress a picture into <var>k</var> colours.</h3>
           <p>
             Each pixel is a point in RGB space. K-means finds <b>k</b> centroids, and every pixel is replaced by its nearest one.
             Fewer colours means fewer bits per pixel. Drag the slider on the image to compare.
@@ -27,6 +27,10 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
             <span class="mono">k = <b class="km-kv">8</b></span>
             <input type="range" class="km-k" min="2" max="32" value="8" aria-label="Number of clusters k" />
           </label>
+          <div class="seg km-img" role="radiogroup" aria-label="Image">
+            <button type="button" role="radio" aria-checked="true" class="on" data-img="sunset">Sunset</button>
+            <button type="button" role="radio" aria-checked="false" data-img="balloons">Balloons</button>
+          </div>
           <div class="row">
             <button class="btn sm km-run">↻ Re-run k-means++</button>
             <label class="btn sm">⇪ Your image<input type="file" accept="image/*" class="km-file" hidden /></label>
@@ -57,7 +61,7 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
     </article>
 
     <!-- ===================== EXP 02 · CONNECT FOUR ===================== -->
-    <article class="exp" id="lab-c4" data-reveal>
+    <article class="exp" id="lab-c4" data-reveal style="--x:var(--yellow); --x-on:var(--paper)">
       <header class="exp-bar mono"><span class="tag">EXP-02</span> connect four · minimax baseline <span class="sp"></span><span class="live"><i></i>live</span></header>
       <div class="exp-grid">
         <div class="notes">
@@ -99,7 +103,7 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
     </article>
 
     <!-- ===================== EXP 03 · HNSW ===================== -->
-    <article class="exp" id="lab-hnsw" data-reveal>
+    <article class="exp" id="lab-hnsw" data-reveal style="--x:var(--purple); --x-on:#fff">
       <header class="exp-bar mono"><span class="tag">EXP-03</span> hnsw · approximate nearest neighbours <span class="sp"></span><span class="live"><i></i>live</span></header>
       <div class="exp-grid">
         <div class="notes">
@@ -146,7 +150,7 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
     </article>
 
     <!-- ===================== EXP 04 · PULSE CROWD FORECAST ===================== -->
-    <article class="exp" id="lab-pulse" data-reveal>
+    <article class="exp" id="lab-pulse" data-reveal style="--x:var(--accent); --x-on:var(--paper)">
       <header class="exp-bar mono"><span class="tag">EXP-04</span> pulse · crowd forecast <span class="sp"></span><span class="rec">recorded run · {pulseRun.model}</span></header>
       <div class="exp-grid pf-grid">
         <div class="notes">
@@ -219,7 +223,7 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
     </article>
 
     <!-- ===================== EXP 05 · DS2 FORECASTS VS NO CHANGE ===================== -->
-    <article class="exp" id="lab-ds2" data-reveal>
+    <article class="exp" id="lab-ds2" data-reveal style="--x:var(--blue); --x-on:#fff">
       <header class="exp-bar mono"><span class="tag">EXP-05</span> ds2 insight agent · forecasts vs "no change" <span class="sp"></span><span class="rec">measured results</span></header>
       <div class="exp-grid">
         <div class="notes">
@@ -257,11 +261,11 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
 <style>
   .lab-head { margin-bottom: clamp(2.5rem, 6vw, 4rem); }
   .exp { border: 1px solid var(--line-2); border-radius: 22px; background: rgba(255, 255, 255,.82); backdrop-filter: blur(16px); overflow: hidden; margin-bottom: 2rem; scroll-margin-top: 90px; }
-  .exp-bar { display: flex; align-items: center; gap: .8rem; padding: .8rem 1.2rem; border-bottom: 1px solid var(--line); font-size: .74rem; color: var(--mute); background: rgba(22, 21, 29,.015); }
-  .tag { white-space: nowrap; color: var(--paper); background: var(--yellow); padding: .1rem .45rem; border-radius: 4px; font-weight: 600; }
+  .exp-bar { display: flex; align-items: center; gap: .8rem; padding: .8rem 1.2rem; border-bottom: 1px solid var(--line); font-size: .74rem; color: var(--mute); background: color-mix(in oklab, var(--x, var(--yellow)) 7%, transparent); }
+  .tag { white-space: nowrap; color: var(--x-on, var(--paper)); background: var(--x, var(--yellow)); padding: .1rem .45rem; border-radius: 4px; font-weight: 600; }
   .sp { flex: 1; }
-  .live { display: inline-flex; align-items: center; gap: .4rem; color: var(--accent); }
-  .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: blink 1.4s infinite; }
+  .live { display: inline-flex; align-items: center; gap: .4rem; color: var(--green-ink); }
+  .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 1.4s infinite; }
   @keyframes blink { 50% { opacity: .2; } }
 
   .exp-grid { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; }
@@ -440,7 +444,7 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
 </style>
 
 <script>
-  import { KMeans, paintScene, hex } from '../scripts/kmeans';
+  import { KMeans, paintScene, paintBalloons, hex } from '../scripts/kmeans';
   import * as C4 from '../scripts/c4';
   import { HNSW, makeEmbeddings, seeded, type Trace } from '../scripts/hnsw';
   import { errorChart, dumbbells, sparkline } from '../scripts/forecast-charts';
@@ -463,6 +467,7 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
     let src: ImageData, out: ImageData, km: KMeans, timer = 0, angle = 0.6;
 
     function load() {
+      loaded = true;
       src = octx.getImageData(0, 0, W, H);
       out = qctx.createImageData(W, H);
       run();
@@ -562,6 +567,7 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
         const s = Math.max(W / img.width, H / img.height);
         octx.drawImage(img, (W - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s);
         URL.revokeObjectURL(img.src);
+        pickImg('');
         load();
         toast('Image loaded locally. Clustering its colours now.');
       };
@@ -569,7 +575,19 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
       img.src = URL.createObjectURL(f);
     });
 
-    paintScene(octx, W, H);
+    // built-in pictures, drawn in code (no image files): a sunset and hot-air balloons
+    const painters: Record<string, () => void> = { sunset: () => paintScene(octx, W, H), balloons: () => paintBalloons(octx, W, H) };
+    const imgBtns = [...root.querySelectorAll<HTMLButtonElement>('.km-img button')];
+    let loaded = false;
+    function pickImg(id: string) {
+      imgBtns.forEach((b) => { const on = b.dataset.img === id; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+    }
+    imgBtns.forEach((b) => b.addEventListener('click', () => {
+      pickImg(b.dataset.img!);
+      painters[b.dataset.img!]();
+      if (loaded) load();
+    }));
+    painters.sunset();
     // only start the clustering once the panel is near the viewport
     const lazy = new IntersectionObserver(([e]) => { if (e.isIntersecting) { lazy.disconnect(); load(); requestAnimationFrame(centerHandle); } }, { rootMargin: '300px' });
     lazy.observe(root);

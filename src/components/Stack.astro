@@ -1,5 +1,5 @@
 ---
-import { skills } from '../data/site';
+import { skills, hueVars } from '../data/site';
 const groups = [
   { k: 'Languages', v: ['C++', 'Python', 'Java'] },
   { k: 'ML & data', v: ['PyTorch', 'scikit-learn', 'NumPy', 'OpenCV', 'Pillow'] },
@@ -30,14 +30,14 @@ const groups = [
       <div class="att-h mono"><span>softmax(QKᵀ/√d)</span><span class="att-read" data-touch="tap a cell · tap a project">hover a cell · click a project</span></div>
       <div class="mx" style={`--cols:${skills.cols.length}`}>
         <span></span>
-        {skills.cols.map((c, j) => <button type="button" class="ch mono" data-col={j} aria-pressed="false" aria-label={`Sort tools by ${c}`}><span>{c}</span></button>)}
+        {skills.cols.map((c, j) => <button type="button" class="ch mono" data-col={j} aria-pressed="false" aria-label={`Sort tools by ${c}`} style={hueVars(skills.hues[j])}><span>{c}</span></button>)}
         {skills.rows.map((r, i) => (
           <>
             <span class="rh mono">{r}</span>
             {skills.w[i].map((w, j) => (
               <span
                 class="cell"
-                style={`--w:${w}; --delay:${(i + j) * 35}ms`}
+                style={`--w:${w}; --delay:${(i + j) * 35}ms; ${hueVars(skills.hues[j])}`}
                 data-r={r}
                 data-c={skills.cols[j]}
                 data-w={w}
@@ -64,7 +64,8 @@ const groups = [
   .att-read { color: var(--accent); text-align: right; }
   .mx { display: grid; grid-template-columns: auto repeat(var(--cols), minmax(0, 1fr)); gap: 4px; align-items: center; }
   .ch { height: 110px; position: relative; background: none; border: 0; padding: 0; color: inherit; }
-  .ch[aria-pressed='true'] span { color: var(--accent); }
+  .ch[aria-pressed='true'] span { color: var(--h-ink); font-weight: 600; }
+  .ch::after { content: ''; position: absolute; left: 50%; bottom: -3px; width: 60%; height: 3px; border-radius: 2px; transform: translateX(-50%); background: var(--h); }
   .ch span { position: absolute; bottom: 4px; left: 50%; transform-origin: left bottom; transform: rotate(-55deg); font-size: .66rem; color: var(--mute); white-space: nowrap; }
   .rh { font-size: .74rem; color: var(--mute); padding-right: .6rem; text-align: right; white-space: nowrap; }
   .cell {
@@ -74,13 +75,15 @@ const groups = [
   }
   .cell::after {
     content: ''; position: absolute; inset: 0; border-radius: inherit;
-    background: color-mix(in oklab, #ffe2db, var(--accent) calc(var(--w) * 100%));
+    /* each column in its project's colour, light to full by weight */
+    background: color-mix(in oklab, color-mix(in oklab, var(--h) 14%, #fff), var(--h) calc(var(--w) * 100%));
     opacity: 0; transition: opacity .9s var(--ease) var(--delay);
   }
   .att.in .cell::after { opacity: 1; }
   .att.in .cell[data-w="0"]::after { opacity: 0; }
   .mx.focus .cell:not(.lit) { filter: brightness(.35); }
-  .mx.focus .rh.lit, .mx.focus .ch.lit span { color: var(--accent); }
+  .mx.focus .rh.lit { color: var(--accent); }
+  .mx.focus .ch.lit span { color: var(--h-ink); }
 
   @media (max-width: 900px) {
     .grid { grid-template-columns: 1fr; }

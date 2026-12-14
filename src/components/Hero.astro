@@ -1,6 +1,8 @@
 ---
 import { profile } from '../data/site';
 const topics = ['information retrieval', 'reinforcement learning', 'computer vision', 'data science'];
+// each topic keeps its own colour (text-safe variants on white)
+const topicHues = ['var(--purple)', 'var(--accent-ink)', 'var(--cyan-ink)', 'var(--green-ink)'];
 ---
 <section class="hero" id="top" data-latent>
   <div class="wrap hero-top">
@@ -21,7 +23,7 @@ const topics = ['information retrieval', 'reinforcement learning', 'computer vis
       <p class="kicker hero-anim">Computer Science student at the University of Bucharest</p>
       <p class="build hero-anim">
         Learning machine learning<br />
-        <span class="dim">by implementing it. Currently into</span> <span class="rot" data-words={JSON.stringify(topics)}>{topics[0]}</span><span class="dim">.</span>
+        <span class="dim">by implementing it. Currently into</span> <span class="rot" data-words={JSON.stringify(topics)} data-hues={JSON.stringify(topicHues)} style={`color:${topicHues[0]}`}>{topics[0]}</span><span class="dim">.</span>
       </p>
       <div class="cta hero-anim">
         <a class="btn primary" href="#work" data-cursor="View">See the work</a>
@@ -58,7 +60,7 @@ const topics = ['information retrieval', 'reinforcement learning', 'computer vis
   .intro { max-width: 680px; }
   .kicker { font-size: 1rem; color: var(--mute); margin: 0 0 .9rem; }
   .build { font-family: var(--display); font-size: clamp(1.7rem, 1.1rem + 2.4vw, 3.2rem); line-height: 1.02; letter-spacing: -.02em; font-weight: 600; font-stretch: 92%; margin: 0 0 1.8rem; }
-  .rot { color: var(--accent); font-weight: 750; font-stretch: 118%; white-space: nowrap; }
+  .rot { font-weight: 750; transition: color .5s var(--ease); font-stretch: 118%; white-space: nowrap; }
   .dim { color: var(--mute); }
   .cta { display: flex; flex-wrap: wrap; gap: .7rem; }
 
@@ -105,9 +107,9 @@ const topics = ['information retrieval', 'reinforcement learning', 'computer vis
 
   /* ---- rotating current interest ---- */
   const rot = $('.rot');
-  const words: string[] = JSON.parse(rot.dataset.words!);
+  const words: string[] = JSON.parse(rot.dataset.words!), hues: string[] = JSON.parse(rot.dataset.hues!);
   let wi = 0;
-  if (!reduced) setInterval(() => { wi = (wi + 1) % words.length; scramble(rot, words[wi], 700); }, 2800);
+  if (!reduced) setInterval(() => { wi = (wi + 1) % words.length; rot.style.color = hues[wi]; scramble(rot, words[wi], 700); }, 2800);
 
   /* ---- latent space ---- */
   const canvas = document.querySelector<HTMLCanvasElement>('canvas.latent')!;

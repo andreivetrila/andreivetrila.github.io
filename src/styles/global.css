@@ -6,8 +6,9 @@
 @import 'lenis/dist/lenis.css';
 
 :root {
-  /* light "toy primaries" palette: page white, near-black ink, tomato / cobalt / sunflower.
-     Names are roles: --ink = page background, --paper = text (kept from the dark theme). */
+  /* light "toy box" palette: page white, near-black ink; tomato / cobalt / sunflower plus grape / leaf / sky.
+     Names are roles: --ink = page background, --paper = text (kept from the dark theme).
+     Leaf and sky are too light for text on white: use their -ink variants for text. */
   --ink: #fbfbf9;
   --ink-2: #f2f1ed;
   --ink-3: #e7e5e0;
@@ -19,8 +20,15 @@
   --accent: #ff4a2e;
   --blue: #2b59ff;
   --yellow: #ffc21a;
+  --purple: #8b3dff;
+  --green: #12b05a;
+  --cyan: #00b2d6;
+  --accent-ink: #d9361b;
+  --yellow-ink: #946c00;
+  --green-ink: #0b8043;
+  --cyan-ink: #007893;
   --bone: #16151d;
-  --grad: linear-gradient(100deg, var(--blue), var(--accent));
+  --grad: linear-gradient(100deg, var(--blue), var(--purple) 45%, var(--accent));
   --sans: 'Mona Sans Variable', system-ui, sans-serif;
   --display: 'Hubot Sans Variable', 'Mona Sans Variable', system-ui, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
@@ -53,10 +61,10 @@ body {
 :focus:not(:focus-visible) { outline: none; }
 .btn:focus-visible, .chip:focus-visible, .tool:focus-visible { border-radius: 999px; }
 
-html { scrollbar-width: thin; scrollbar-color: rgba(255, 194, 26,.28) var(--ink); }
+html { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--aura-a) 40%, transparent) var(--ink); }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--ink); }
-::-webkit-scrollbar-thumb { background: rgba(255, 194, 26,.25); border-radius: 8px; border: 2px solid var(--ink); }
+::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--aura-a) 35%, transparent); border-radius: 8px; border: 2px solid var(--ink); }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255, 74, 46,.6); }
 
 a { color: inherit; }
@@ -206,6 +214,24 @@ body.dropout [data-drop].dropped { opacity: 0.06; filter: blur(2px); }
   .grain { animation: none; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* ---------- section aura: two soft colour fields behind everything, one pair per section ----------
+   html[data-sec] is set by the nav's section observer; @property lets the colours cross-fade. */
+@property --aura-a { syntax: '<color>'; inherits: true; initial-value: #ff4a2e; }
+@property --aura-b { syntax: '<color>'; inherits: true; initial-value: #2b59ff; }
+html { --aura-a: var(--accent); --aura-b: var(--blue); transition: --aura-a 1.2s var(--ease), --aura-b 1.2s var(--ease); }
+html[data-sec="about"] { --aura-a: var(--purple); --aura-b: var(--cyan); }
+html[data-sec="work"] { --aura-a: var(--cyan); --aura-b: var(--purple); }
+html[data-sec="lab"] { --aura-a: var(--green); --aura-b: var(--yellow); }
+html[data-sec="stack"] { --aura-a: var(--blue); --aura-b: var(--purple); }
+html[data-sec="contact"] { --aura-a: var(--accent); --aura-b: var(--green); }
+.aura {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(55vmax 45vmax at 88% 8%, color-mix(in oklab, var(--aura-a) 16%, transparent), transparent 70%),
+    radial-gradient(50vmax 40vmax at 6% 96%, color-mix(in oklab, var(--aura-b) 13%, transparent), transparent 70%);
+}
+@media (prefers-reduced-motion: reduce) { html { transition: none; } }
 
 /* ---------- latent space canvas ---------- */
 .latent { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }

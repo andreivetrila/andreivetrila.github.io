@@ -11,8 +11,15 @@ export const profile = {
   cv: 'Andrei_Vetrila_CV.pdf',
 };
 
+/** palette colours (global.css); each project keeps one across its card, its Lab panel and its Stack column */
+export type Hue = 'accent' | 'blue' | 'yellow' | 'purple' | 'green' | 'cyan';
+const INK: Record<Hue, string> = { accent: 'accent-ink', blue: 'blue', yellow: 'yellow-ink', purple: 'purple', green: 'green-ink', cyan: 'cyan-ink' };
+/** CSS vars for a hue: --h (fills) and --h-ink (text-safe on white) */
+export const hueVars = (h: Hue) => `--h:var(--${h}); --h-ink:var(--${INK[h]})`;
+
 export type Project = {
   id: string;
+  hue: Hue;
   index: string;
   title: string;
   kicker: string;
@@ -29,6 +36,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: 'study-assistant',
+    hue: 'purple',
     index: '01',
     title: 'Hybrid Search & Reranking Engine',
     kicker: 'Information Retrieval',
@@ -47,6 +55,7 @@ export const projects: Project[] = [
   },
   {
     id: 'connect-four',
+    hue: 'yellow',
     index: '02',
     title: 'Reinforcement Learning Connect Four',
     kicker: 'Reinforcement Learning',
@@ -64,6 +73,7 @@ export const projects: Project[] = [
   },
   {
     id: 'ftc',
+    hue: 'green',
     index: '03',
     title: 'Autonomous Robotics Software',
     kicker: 'FTC Robotics · 2 seasons',
@@ -79,6 +89,7 @@ export const projects: Project[] = [
   },
   {
     id: 'kmeans',
+    hue: 'cyan',
     index: '04',
     title: 'K-Means Compression & Mosaic Generator',
     kicker: 'Computer Vision · Unsupervised',
@@ -96,6 +107,7 @@ export const projects: Project[] = [
   },
   {
     id: 'pulse',
+    hue: 'accent',
     index: '05',
     title: 'PULSE: Festival App & Crowd Forecast',
     kicker: 'HACKSTAGE 2026 · team of four',
@@ -114,6 +126,7 @@ export const projects: Project[] = [
   },
   {
     id: 'ds2',
+    hue: 'blue',
     index: '06',
     title: 'DS2 Insight Agent',
     kicker: 'Data Science · DS2 hackathon',
@@ -136,6 +149,7 @@ export const projects: Project[] = [
 export const skills = {
   rows: ['Python', 'C++', 'Java', 'PyTorch', 'NumPy', 'scikit-learn', 'OpenCV', 'Pillow', 'CMake', 'Git', 'Linux'],
   cols: ['Search Engine', 'RL Connect Four', 'FTC Robotics', 'K-Means', 'Olympiads'],
+  hues: ['purple', 'yellow', 'green', 'cyan', 'accent'] as Hue[],
   // attention weights: how much each tool "attends" to each piece of work (0 = not used)
   w: [
     [0.9, 1.0, 0, 1.0, 0.9],

@@ -105,9 +105,15 @@ const VERT = /* glsl */ `
 const FRAG = /* glsl */ `
   uniform float uOpacity, uHalo;
   varying float vColor; varying float vAlpha; varying float vSpark;
+  // six stops, one every 0.2: sky, cobalt, grape, tomato, amber, leaf (amber, not sunflower, so it reads on white).
+  // Each shape uses its own stretch of this path (see TMAP), so every section has its own colours.
   vec3 pal(float t) {
-    vec3 a = vec3(0.169, 0.349, 1.0), b = vec3(1.0, 0.29, 0.18), c = vec3(0.96, 0.62, 0.0); // cobalt, tomato, amber (dark enough to read on white)
-    return t < 0.5 ? mix(a, b, t * 2.0) : mix(b, c, (t - 0.5) * 2.0);
+    float s = clamp(t, 0.0, 1.0) * 5.0;
+    vec3 c = mix(vec3(0.0, 0.698, 0.839), vec3(0.169, 0.349, 1.0), clamp(s, 0.0, 1.0));
+    c = mix(c, vec3(0.545, 0.239, 1.0), clamp(s - 1.0, 0.0, 1.0));
+    c = mix(c, vec3(1.0, 0.29, 0.18), clamp(s - 2.0, 0.0, 1.0));
+    c = mix(c, vec3(0.96, 0.62, 0.0), clamp(s - 3.0, 0.0, 1.0));
+    return mix(c, vec3(0.071, 0.69, 0.353), clamp(s - 4.0, 0.0, 1.0));
   }
   void main() {
     float d = length(gl_PointCoord - 0.5);
@@ -286,6 +292,17 @@ export function createLatent(o: Opts): Latent | null {
     return out;
   }
 
+  // where each shape sits on the colour path (pal() in FRAG): name cobalt -> grape -> tomato -> amber,
+  // sphere sky -> grape, HNSW layers one colour per layer, k-means one colour per cluster (6 clusters = 6 stops),
+  // attention grape -> amber, terrain leaf valleys -> amber -> tomato peaks
+  const TMAP: ((t: number) => number)[] = [
+    (t) => 0.2 + 0.6 * t,
+    (t) => 0.4 * t,
+    (t) => 0.6 * t,
+    (t) => t,
+    (t) => 0.4 + 0.4 * t,
+    (t) => 1 - 0.4 * t,
+  ];
   function build() {
     const r = rng(1337);
     N = W >= 900 ? 14000 : 7000;
@@ -318,7 +335,7 @@ export function createLatent(o: Opts): Latent | null {
     for (let k = 0; k < SHAPES; k++) {
       const arr = new Float32Array(N * 4);
       const s = shapes[k];
-      for (let i = 0; i < shapeN; i++) arr.set(s[i] ?? s[i % s.length], i * 4);
+      for (let i = 0; i < shapeN; i++) { arr.set(s[i] ?? s[i % s.length], i * 4); arr[i * 4 + 3] = TMAP[k](arr[i * 4 + 3]); }
       for (let i = 0; i < dustN; i++) arr.set(dust[i], (shapeN + i) * 4);
       geo.setAttribute(`p${k}`, new THREE.BufferAttribute(arr, 4));
     }
