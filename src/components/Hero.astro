@@ -72,6 +72,7 @@ const topics = ['information retrieval', 'reinforcement learning', 'computer vis
   .hud-foot { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
   .h-state { color: var(--yellow); }
   .h-state.ok { color: var(--accent); }
+  .h-state.adv { color: var(--blue); }
   .h-reinit { white-space: nowrap; background: none; border: 0; padding: 0; color: var(--mute); font-size: .72rem; font-family: var(--mono); text-decoration: underline dotted; }
   @media (hover: hover) and (pointer: fine) { .h-reinit:hover { color: var(--paper); } }
 
@@ -123,7 +124,8 @@ const topics = ['information retrieval', 'reinforcement learning', 'computer vis
 
     addEventListener('pointermove', (e) => latent.setMouse(e.clientX, e.clientY, e.pointerType === 'mouse'), { passive: true });
     document.addEventListener('pointerleave', () => latent.setMouse(0, 0, false));
-    /* HUD: deterministic training run; loss = mean distance-to-target of the particles */
+    /* HUD: deterministic training run; loss = mean distance-to-target of the particles. Once converged, pushing
+       the name around with the cursor is an "adversarial attack": the push is measured and added to the loss. */
     const EPOCHS = 120, N = 80, L0 = 2.31, LMIN = 0.004, LR = 0.06;
     const elE = $('.h-epoch'), elLr = $('.h-lr'), elL = $('.h-loss'), elS = $('.h-state');
     const spark = hero.querySelector('.h-spark polyline')!;
@@ -154,16 +156,18 @@ const topics = ['information retrieval', 'reinforcement learning', 'computer vis
       prevU = s.intro;
       const frac = s.intro; // epoch progress follows the optimiser progress
       const epoch = Math.min(EPOCHS, Math.round(frac * EPOCHS));
-      const loss = lossOf(s.dist);
+      const attacked = started && s.intro >= 0.999 && s.adv > 0.25;
+      const loss = lossOf(s.dist) + s.adv * 0.02;
       // append one point per sampled step so the whole run is drawn left to right
       const idx = Math.min(N - 1, Math.round(frac * (N - 1)));
       if (started) { while (hist.length <= idx) hist.push(hist.length ? Math.min(hist[hist.length - 1], loss) : loss); hist[idx] = loss; draw(); }
       elE.textContent = String(epoch);
       elLr.textContent = (started ? lrAt(epoch) : 0).toFixed(4);
       elL.textContent = started ? loss.toFixed(4) : '--';
-      const conv = started && s.dist < 0.002;
-      elS.textContent = !started ? 'waiting…' : conv ? 'converged ✓' : 'training…';
+      const conv = started && s.dist < 0.002 && !attacked;
+      elS.textContent = !started ? 'waiting…' : attacked ? 'adversarial!' : conv ? 'converged ✓' : 'training…';
       elS.classList.toggle('ok', conv);
+      elS.classList.toggle('adv', attacked);
     });
 
     // converge while the boot curtain opens

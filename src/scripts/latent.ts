@@ -16,7 +16,7 @@ export type Latent = {
   intro: (seconds?: number) => void;
   setMouse: (x: number, y: number, on: boolean) => void;
   burst: () => void;
-  stats: () => { intro: number; morph: number; mouse: boolean; dist: number };
+  stats: () => { intro: number; morph: number; mouse: boolean; dist: number; adv: number };
 };
 
 function rng(seed: number) {
@@ -130,6 +130,7 @@ export function createLatent(o: Opts): Latent | null {
   const FOV = 35;
   const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 20000);
   let W = 0, H = 0, N = 0, D = 1;
+  let nameXY = new Float32Array(0); // a sample of the name's letter points, for measuring the cursor's push on the CPU
 
   const uniforms = {
     uMorph: { value: 0 }, uTime: { value: 0 }, uScroll: { value: 0 }, uIntro: { value: reduced ? 1 : 0 },
@@ -295,6 +296,9 @@ export function createLatent(o: Opts): Latent | null {
     const name = nameShape(r, shapeN);
     // name may use fewer points than budget: reuse letter points with a small offset so the letters get denser
     const nl = name.length;
+    const every = Math.max(1, Math.floor(nl / 1500));
+    nameXY = new Float32Array(Math.ceil(nl / every) * 2);
+    for (let i = 0, j = 0; i < nl; i += every, j += 2) { nameXY[j] = name[i][0]; nameXY[j + 1] = name[i][1]; }
     for (let i = 0; name.length < shapeN; i++) { const q = name[i % nl]; name.push([q[0] + (r() - 0.5) * 3, q[1] + (r() - 0.5) * 3, q[2] - 2 - r() * 6, q[3]]); }
     const shapes = [
       name,
@@ -414,7 +418,18 @@ export function createLatent(o: Opts): Latent | null {
         const x = Math.min(1, Math.max(0, (u - a) / (b - a)));
         d += 1 - x * x * (3 - 2 * x);
       }
-      return { intro: u, morph, mouse: mouseStr > 0.3, dist: d / N };
+      // adv: mean distance (px) the cursor is pushing the name's particles off target, same falloff as the shader
+      let adv = 0;
+      const w0 = Math.max(0, 1 - Math.abs(morph));
+      if (mouseStr > 0.02 && w0 > 0 && nameXY.length) {
+        const R = 150;
+        for (let j = 0; j < nameXY.length; j += 2) {
+          const dl = Math.hypot(nameXY[j] - mouse.x, nameXY[j + 1] + scrollY - mouse.y);
+          if (dl < R) adv += (1 - dl / R) ** 2 * 70 * mouseStr * w0;
+        }
+        adv /= nameXY.length / 2;
+      }
+      return { intro: u, morph, mouse: mouseStr > 0.3, dist: d / N, adv };
     },
   };
 }
