@@ -39,9 +39,9 @@ const links = [
 </section>
 
 <footer class="foot">
-  <canvas class="land" aria-label="A loss landscape. Click to drop a ball and watch it run gradient descent."></canvas>
+  <canvas class="land" aria-label="A loss landscape. Drop a ball on it and watch it run gradient descent."></canvas>
   <div class="foot-ui wrap">
-    <div class="mono f-hint">↓ click the landscape to drop a ball · <span class="f-count">0</span> converged</div>
+    <div class="mono f-hint">↓ <span data-touch="tap">click</span> the landscape to drop a ball · <span class="f-count">0</span> converged</div>
     <div class="foot-bar">
       <span class="mono">© 2026 {profile.name} · {profile.location}</span>
       <span class="mono hide-sm">Astro, three.js, GSAP, Lenis · press <kbd>`</kbd> for a terminal</span>
@@ -85,6 +85,7 @@ const links = [
   .foot-bar a { pointer-events: auto; text-decoration: none; }
   .foot-bar a:hover, .foot-bar a:focus-visible { color: var(--accent); }
   @media (max-width: 760px) { .hide-sm { display: none; } }
+  @media (pointer: coarse) { .up { display: inline-block; padding-block: .8rem; } }
 </style>
 
 <script>

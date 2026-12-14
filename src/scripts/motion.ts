@@ -9,6 +9,9 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+// touch screens: swap pointer wording ("click", "hover") for the element's data-touch text
+if (matchMedia('(hover: none)').matches) document.querySelectorAll<HTMLElement>('[data-touch]').forEach((el) => (el.textContent = el.dataset.touch!));
+
 /* ---------------- smooth scroll ---------------- */
 export let lenis: Lenis | null = null;
 if (!reduced) {

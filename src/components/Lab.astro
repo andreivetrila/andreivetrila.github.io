@@ -103,7 +103,7 @@
           <h3>Search a small world.</h3>
           <p>
             The core of my search engine is an HNSW index: a stack of proximity graphs, sparse at the top and dense at the bottom.
-            A query <b>zooms in</b> greedily, layer by layer. <b>Click anywhere</b> on the map to drop a query vector and watch it.
+            A query <b>zooms in</b> greedily, layer by layer. <b><span data-touch="Tap">Click</span> anywhere</b> on the map to drop a query vector and watch it.
           </p>
           <label class="ctl">
             <span class="mono">ef_search = <b class="hn-efv">16</b></span>
@@ -137,7 +137,7 @@
         </div>
         <div class="stage hn-stage">
           <canvas class="hn-canvas"></canvas>
-          <span class="lbl l mono hn-hint">click to query</span>
+          <span class="lbl l mono hn-hint" data-touch="tap to query">click to query</span>
         </div>
       </div>
     </article>
@@ -167,13 +167,17 @@
   .btn.sm { padding: .5rem .85rem; font-size: .8rem; }
   .acid { color: var(--accent) !important; }
 
-  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 4px; background: var(--line-2); outline: none; }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(255, 74, 46,.2); cursor: pointer; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin-block: -12px; background: none; outline: none; }
+  input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--line-2); }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--line-2); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(255, 74, 46,.2); cursor: pointer; }
   input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--accent); cursor: pointer; }
+  @media (pointer: coarse) { input[type=range]::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -11px; } input[type=range]::-moz-range-thumb { width: 26px; height: 26px; } }
   input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px rgba(255, 74, 46,.45); }
 
   .seg { display: flex; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; }
   .seg button { flex: 1; padding: .5rem .4rem; background: transparent; border: 0; border-right: 1px solid var(--line-2); font-family: var(--mono); font-size: .72rem; color: var(--mute); transition: background .2s, color .2s; }
+  @media (pointer: coarse) { .seg button { min-height: 44px; } .src { display: inline-block; padding-block: .8rem; } }
   .seg button:last-child { border-right: 0; }
   .seg button.on { background: var(--accent); color: var(--paper); }
 
@@ -371,6 +375,7 @@
         load();
         toast('Image loaded locally. Clustering its colours now.');
       };
+      img.onerror = () => { URL.revokeObjectURL(img.src); toast('Could not read that image. Try a JPEG or PNG.'); };
       img.src = URL.createObjectURL(f);
     });
 

@@ -63,7 +63,14 @@ const links = [
   .tool:hover { color: var(--paper); border-color: var(--yellow); }
   .tool kbd { font-size: 0.68rem; }
 
-  @media (max-width: 860px) { nav { display: none; } }
+  @media (max-width: 860px) {
+    .nav-in { justify-content: space-between; gap: .5rem; }
+    nav { position: static; transform: none; min-width: 0; }
+    nav ul { overflow-x: auto; scrollbar-width: none; }
+    nav a { padding: .4rem .6rem; font-size: .85rem; }
+  }
+  @media (max-width: 380px) { nav a { padding-inline: .42rem; font-size: .8rem; } }
+  @media (pointer: coarse) { .tool { height: 44px; min-width: 44px; justify-content: center; } nav a { min-height: 38px; align-items: center; } }
   @media (max-width: 480px) { .kbd-k { display: none; } }
 
   .alt {

@@ -199,7 +199,7 @@ const art: Record<string, string> = { 'study-assistant': artSearch(), 'connect-f
 
   /* ---------- horizontal gallery (desktop) ---------- */
   @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-    .hwrap { height: 100vh; overflow: hidden; }
+    .hwrap { height: 100vh; height: 100svh; overflow: hidden; }
     .htrack { flex-direction: row; align-items: center; height: 100%; gap: 6vw; padding: 0 8vw 0 var(--pad); width: max-content; will-change: transform; }
     .panel.intro { width: min(46vw, 640px); flex-shrink: 0; }
     .panel.proj { width: min(76vw, 1120px); flex-shrink: 0; perspective: 1400px; }

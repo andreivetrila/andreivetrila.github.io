@@ -39,7 +39,7 @@ const manifesto: [string, string?][] = [
       </div>
 
       <figure class="play" data-drop>
-        <canvas class="play-cv" aria-label="Classification playground: click to add points, the model learns to separate them"></canvas>
+        <canvas class="play-cv" aria-label="Classification playground: add points and the model learns to separate them"></canvas>
         <div class="play-bar mono">
           <button type="button" data-cls class="on-a">class A</button>
           <button type="button" data-preset="xor">XOR</button>
@@ -48,7 +48,7 @@ const manifesto: [string, string?][] = [
           <button type="button" data-preset="clear">clear</button>
         </div>
         <p class="play-stat mono" aria-live="off">epoch 0 · loss – · acc –</p>
-        <figcaption class="mono">Click to add points. Shift-click or right-click adds the other class. A 2-8-1 network retrains live.</figcaption>
+        <figcaption class="mono"><span data-touch="Tap to add points. The class button switches which class you add.">Click to add points. Shift-click or right-click adds the other class.</span> A 2-8-1 network retrains live.</figcaption>
       </figure>
     </div>
   </div>
@@ -61,7 +61,7 @@ const manifesto: [string, string?][] = [
 
 <style>
   .about { padding-top: 0; }
-  .mani { min-height: 100vh; display: flex; align-items: center; }
+  .mani { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; }
   .statement {
     font-family: var(--display); font-stretch: 88%;
     font-size: clamp(2.3rem, 1.1rem + 4.6vw, 6.2rem);
@@ -89,6 +89,7 @@ const manifesto: [string, string?][] = [
   .play-bar { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
   .play-bar button { font: inherit; font-size: .68rem; letter-spacing: .06em; padding: .3rem .6rem; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--mute); cursor: pointer; }
   .play-bar button:hover { color: var(--paper); border-color: var(--dim); }
+  @media (pointer: coarse) { .play-bar button { min-height: 40px; padding-inline: .8rem; } }
   .play-bar [data-cls].on-a { color: var(--accent); border-color: var(--accent); }
   .play-bar [data-cls].on-b { color: var(--blue); border-color: var(--blue); }
   .play-stat { margin: .6rem 0 .2rem; font-size: .68rem; color: var(--bone); letter-spacing: .04em; }

@@ -21,7 +21,7 @@ const data = {
 <script is:inline type="application/json" id="term-data" set:html={JSON.stringify(data)}></script>
 
 <style>
-  .term { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 350; width: min(760px, calc(100vw - 24px)); height: min(460px, 70vh); display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid var(--line-2); box-shadow: 0 30px 80px rgba(22, 21, 29,.18), 0 0 40px rgba(255, 74, 46,.06); animation: up .35s var(--ease); }
+  .term { position: fixed; left: 50%; bottom: calc(20px + var(--kb, 0px)); transform: translateX(-50%); z-index: 350; width: min(760px, calc(100vw - 24px)); height: min(460px, 70vh, calc(100dvh - 40px - var(--kb, 0px))); display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid var(--line-2); box-shadow: 0 30px 80px rgba(22, 21, 29,.18), 0 0 40px rgba(255, 74, 46,.06); animation: up .35s var(--ease); }
   .term[hidden] { display: none; }
   @keyframes up { from { opacity: 0; transform: translate(-50%, 30px); } }
   .term-bar { display: flex; align-items: center; justify-content: space-between; padding: .55rem .8rem; font-size: .72rem; color: var(--mute); border-bottom: 1px solid var(--line); background: rgba(22, 21, 29,.02); }
@@ -30,6 +30,8 @@ const data = {
   .term-out { flex: 1; overflow: auto; padding: .9rem 1rem .3rem; font-size: .8rem; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
   .term-line { display: flex; gap: .6rem; padding: .3rem 1rem .9rem; font-size: .8rem; }
   .ps1 { color: var(--accent); white-space: nowrap; }
+  /* 16px on touch screens: smaller inputs make iOS zoom the page on focus */
+  @media (pointer: coarse) { .term-line input { font-size: 16px; } }
   .term-line input { flex: 1; background: none; border: 0; outline: none; color: var(--paper); font: inherit; caret-color: var(--accent); min-width: 0; }
   :global(.term-out .c) { color: var(--accent); } :global(.term-out .v) { color: var(--blue); } :global(.term-out .y) { color: var(--yellow); }
   :global(.term-out .r) { color: var(--bone); } :global(.term-out .d) { color: var(--dim); } :global(.term-out a) { color: var(--yellow); }
@@ -43,6 +45,13 @@ const data = {
   const D = JSON.parse(document.getElementById('term-data')!.textContent!);
   const P = D.profile;
   const hist: string[] = []; let hi = 0; let booted = false; let inVim = false;
+
+  // phones: keep the terminal above the on-screen keyboard (visual viewport shrinks, layout viewport may not)
+  const vv = window.visualViewport;
+  if (vv) {
+    const kb = () => term.style.setProperty('--kb', `${Math.max(0, innerHeight - vv.height - vv.offsetTop)}px`);
+    vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb);
+  }
 
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
   const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);

@@ -13,7 +13,7 @@ const groups = [
     <div>
       <h2 class="h-section" data-split>Attention weights</h2>
       <p class="lede" data-reveal>
-        Which tools attended to which work. Hover a cell to read a weight; click a project to sort the
+        Which tools attended to which work. <span data-touch="Tap">Hover</span> a cell to read a weight; <span data-touch="tap">click</span> a project to sort the
         tools by it. The values are illustrative: brighter means more central.
       </p>
       <dl class="groups" data-reveal>
@@ -27,7 +27,7 @@ const groups = [
     </div>
 
     <div class="att" data-reveal style="--d:150ms">
-      <div class="att-h mono"><span>softmax(QKᵀ/√d)</span><span class="att-read">hover a cell · click a project</span></div>
+      <div class="att-h mono"><span>softmax(QKᵀ/√d)</span><span class="att-read" data-touch="tap a cell · tap a project">hover a cell · click a project</span></div>
       <div class="mx" style={`--cols:${skills.cols.length}`}>
         <span></span>
         {skills.cols.map((c, j) => <button type="button" class="ch mono" data-col={j} aria-pressed="false" aria-label={`Sort tools by ${c}`}><span>{c}</span></button>)}
@@ -107,7 +107,7 @@ const groups = [
   const cells = [...mx.querySelectorAll<HTMLElement>('.cell')];
   const rhs = [...mx.querySelectorAll<HTMLElement>('.rh')];
   const chs = [...mx.querySelectorAll<HTMLElement>('.ch')];
-  const IDLE = 'hover a cell · click a project';
+  const IDLE = matchMedia('(hover: none)').matches ? 'tap a cell · tap a project' : 'hover a cell · click a project';
 
   /* click a project column: rows re-sort by that column's weight (GSAP Flip shows where each tool moves).
      Click it again to restore the original order. */
