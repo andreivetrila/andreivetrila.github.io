@@ -1,0 +1,177 @@
+---
+import { profile } from '../data/site';
+const topics = ['information retrieval', 'reinforcement learning', 'computer vision', 'data science'];
+---
+<section class="hero" id="top" data-latent>
+  <div class="wrap hero-top">
+    <div class="status mono hero-anim">
+      <span class="pulse"></span> Open to internships &amp; research
+    </div>
+    <div class="clock mono hero-anim" aria-label="Local time in Bucharest">
+      <span>BUC</span> <b class="clock-t">--:--:--</b> <span class="hide-sm">· 44.43°N 26.10°E</span>
+    </div>
+  </div>
+
+  <div class="name-zone">
+    <h1 class="sr-only gl-fallback">{profile.name}</h1>
+  </div>
+
+  <div class="wrap hero-bottom">
+    <div class="intro">
+      <p class="kicker hero-anim">Computer Science student at the University of Bucharest</p>
+      <p class="build hero-anim">
+        Learning machine learning<br />
+        <span class="dim">by implementing it. Currently into</span> <span class="rot" data-words={JSON.stringify(topics)}>{topics[0]}</span><span class="dim">.</span>
+      </p>
+      <div class="cta hero-anim">
+        <a class="btn primary" href="#work" data-cursor="View">See the work</a>
+        <a class="btn" href="#lab">Play in the lab</a>
+        <a class="btn" href={import.meta.env.BASE_URL + profile.cv} target="_blank" rel="noopener">CV.pdf</a>
+      </div>
+    </div>
+
+    <div class="hud mono hero-anim" aria-hidden="true">
+      <div class="hud-row"><span>model</span><b>andrei-v1</b></div>
+      <div class="hud-row"><span>points</span><b class="h-params">-</b></div>
+      <div class="hud-row"><span>epoch</span><b class="h-epoch">0</b></div>
+      <div class="hud-row"><span>lr</span><b class="h-lr">0.0000</b></div>
+      <div class="hud-row"><span>loss</span><b class="h-loss">--</b></div>
+      <svg class="h-spark" viewBox="0 0 160 36" preserveAspectRatio="none"><polyline fill="none" stroke="#ff4a2e" stroke-width="1.5" points=""/></svg>
+      <div class="hud-foot"><span class="h-state">waiting…</span><button class="h-reinit">re-init weights ↻</button></div>
+    </div>
+  </div>
+
+</section>
+
+<style>
+  .hero { min-height: max(100svh, 640px); padding: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hero-top { padding-top: 96px; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .name-zone { flex: 1; min-height: 200px; display: flex; align-items: center; padding: 0 var(--pad); max-width: var(--max); margin: 0 auto; width: 100%; }
+  .status { display: inline-flex; align-items: center; gap: .6rem; font-size: .75rem; color: var(--mute); padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: rgba(251, 251, 249,.5); backdrop-filter: blur(6px); }
+  .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(255, 74, 46,.7); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(255, 74, 46,0); } 100% { box-shadow: 0 0 0 0 rgba(255, 74, 46,0); } }
+  .clock { font-size: .72rem; color: var(--dim); }
+  .clock b { color: var(--paper); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  .hero-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; padding-bottom: clamp(3.5rem, 8vh, 6rem); }
+  .intro { max-width: 680px; }
+  .kicker { font-size: 1rem; color: var(--mute); margin: 0 0 .9rem; }
+  .build { font-family: var(--display); font-size: clamp(1.7rem, 1.1rem + 2.4vw, 3.2rem); line-height: 1.02; letter-spacing: -.02em; font-weight: 600; font-stretch: 92%; margin: 0 0 1.8rem; }
+  .rot { color: var(--accent); font-weight: 750; font-stretch: 118%; white-space: nowrap; }
+  .dim { color: var(--mute); }
+  .cta { display: flex; flex-wrap: wrap; gap: .7rem; }
+
+  .hud {
+    width: 250px; flex-shrink: 0; padding: 1rem; font-size: .72rem; border: 1px solid var(--line-2); border-radius: 14px;
+    background: rgba(255, 255, 255,.55); backdrop-filter: blur(12px);
+  }
+  .hud-row { display: flex; justify-content: space-between; padding: .2rem 0; color: var(--dim); }
+  .hud-row b { color: var(--paper); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .h-spark { width: 100%; height: 36px; margin: .6rem 0; border-bottom: 1px dashed var(--line-2); }
+  .hud-foot { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+  .h-state { color: var(--yellow); }
+  .h-state.ok { color: var(--accent); }
+  .h-reinit { white-space: nowrap; background: none; border: 0; padding: 0; color: var(--mute); font-size: .72rem; font-family: var(--mono); text-decoration: underline dotted; }
+  @media (hover: hover) and (pointer: fine) { .h-reinit:hover { color: var(--paper); } }
+
+
+  @media (max-width: 760px) {
+    .hud, .hide-sm { display: none; }
+    .rot { white-space: normal; }
+  }
+</style>
+
+<script>
+  import { profile } from '../data/site';
+  import { createLatent } from '../scripts/latent';
+  import { gsap, reduced, booted, scramble } from '../scripts/motion';
+
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const $ = (s: string) => hero.querySelector<HTMLElement>(s)!;
+
+  /* ---- entrance ---- */
+  if (!reduced) gsap.set('.hero-anim', { opacity: 0, y: 30 });
+  const enter = () => gsap.to('.hero-anim', { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', stagger: 0.08, delay: 0.25 });
+  addEventListener('boot-reveal', enter, { once: true });
+  booted.then(() => { if (!document.documentElement.classList.contains('boot-out')) enter(); });
+
+  /* ---- live clock ---- */
+  const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bucharest', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const clock = $('.clock-t');
+  const tickClock = () => (clock.textContent = fmt.format(new Date()));
+  tickClock(); setInterval(tickClock, 1000);
+
+  /* ---- rotating current interest ---- */
+  const rot = $('.rot');
+  const words: string[] = JSON.parse(rot.dataset.words!);
+  let wi = 0;
+  if (!reduced) setInterval(() => { wi = (wi + 1) % words.length; scramble(rot, words[wi], 700); }, 2800);
+
+  /* ---- latent space ---- */
+  const canvas = document.querySelector<HTMLCanvasElement>('canvas.latent')!;
+  const sections = [...document.querySelectorAll<HTMLElement>('main section[data-latent]')];
+  const start = async () => {
+    try { await document.fonts.load('850 100px "Hubot Sans Variable"'); } catch {}
+    const latent = createLatent({
+      canvas, sections,
+      nameZone: $('.name-zone'),
+      column: $('.hero-top'),
+      lines: [profile.first.toUpperCase(), profile.last.toUpperCase()],
+    });
+    if (!latent) { document.documentElement.classList.add('no-gl'); return; }
+
+    addEventListener('pointermove', (e) => latent.setMouse(e.clientX, e.clientY, e.pointerType === 'mouse'), { passive: true });
+    document.addEventListener('pointerleave', () => latent.setMouse(0, 0, false));
+    /* HUD: deterministic training run; loss = mean distance-to-target of the particles */
+    const EPOCHS = 120, N = 80, L0 = 2.31, LMIN = 0.004, LR = 0.06;
+    const elE = $('.h-epoch'), elLr = $('.h-lr'), elL = $('.h-loss'), elS = $('.h-state');
+    const spark = hero.querySelector('.h-spark polyline')!;
+    $('.h-params').textContent = (innerWidth >= 900 ? 14000 : 7000).toLocaleString('en');
+    // warmup (first 8% of epochs) then cosine decay
+    const lrAt = (e: number) => { const w = 0.08 * EPOCHS; return e < w ? LR * (e / w) : LR * (0.1 + 0.9 * 0.5 * (1 + Math.cos(Math.PI * (e - w) / (EPOCHS - w)))); };
+    const hist: number[] = [];
+    let started = false, run = 0, prevU = 0, resetting = false;
+    const lossOf = (d: number) => LMIN + L0 * d;
+    const draw = () => {
+      const top = Math.log(L0 + LMIN), bot = Math.log(LMIN);
+      spark.setAttribute('points', hist.map((v, i) => `${((i / (N - 1)) * 160).toFixed(1)},${(34 - ((Math.log(v) - bot) / (top - bot)) * 32).toFixed(1)}`).join(' '));
+    };
+    const reset = () => { hist.length = 0; run = 0; prevU = 0; draw(); };
+    const reinit = () => {
+      if (resetting) return;
+      resetting = true; reset(); started = true; elE.textContent = '0'; elLr.textContent = '0.0000'; elL.textContent = L0.toFixed(4);
+      latent.burst();
+      setTimeout(() => { latent.intro(2.4); resetting = false; }, 250);
+    };
+    $('.h-reinit').addEventListener('click', reinit);
+    addEventListener('reinit-hero', reinit);
+
+    gsap.ticker.add(() => {
+      const s = latent.stats();
+      if (resetting) { elS.textContent = 're-initialising…'; return; }
+      if (s.intro < prevU - 0.2) reset();   // external restart
+      prevU = s.intro;
+      const frac = s.intro; // epoch progress follows the optimiser progress
+      const epoch = Math.min(EPOCHS, Math.round(frac * EPOCHS));
+      const loss = lossOf(s.dist);
+      // append one point per sampled step so the whole run is drawn left to right
+      const idx = Math.min(N - 1, Math.round(frac * (N - 1)));
+      if (started) { while (hist.length <= idx) hist.push(hist.length ? Math.min(hist[hist.length - 1], loss) : loss); hist[idx] = loss; draw(); }
+      elE.textContent = String(epoch);
+      elLr.textContent = (started ? lrAt(epoch) : 0).toFixed(4);
+      elL.textContent = started ? loss.toFixed(4) : '--';
+      const conv = started && s.dist < 0.002;
+      elS.textContent = !started ? 'waiting…' : conv ? 'converged ✓' : 'training…';
+      elS.classList.toggle('ok', conv);
+    });
+
+    // converge while the boot curtain opens
+    let went = false;
+    const go = () => { if (!went) { went = true; reset(); started = true; latent.intro(2.8); } };
+    if (document.documentElement.classList.contains('boot-out')) go();
+    else addEventListener('boot-reveal', go, { once: true });
+    booted.then(() => setTimeout(go, 50));
+  };
+  start();
+</script>

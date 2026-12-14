@@ -1,0 +1,137 @@
+---
+import '../styles/global.css';
+import { profile } from '../data/site';
+
+interface Props { title?: string; description?: string }
+const {
+  title = `${profile.name} · AI / ML / Data`,
+  description = `${profile.name}: Computer Science student at the University of Bucharest, interested in machine learning, information retrieval and data science.`,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* GitHub Pages cannot send headers: same CSP as public/_headers (keep in sync), minus header-only
+        directives (frame-ancestors). Production only, because the dev server injects inline styles. */}
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-11tWc1Vyctet/XJSZfxdVmG+ByWCFElarFzfz/EkxgY='; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />}
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#fbfbf9" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(`${base}og.png`, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // play the boot sequence once per session; skip it for reduced motion
+      (function () {
+        var d = document.documentElement;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { window.__booted = true; return; }
+        d.classList.add('booting');
+        try { if (sessionStorage.getItem('booted')) d.classList.add('boot-fast'); } catch (e) {}
+        // never trap the page behind the loader
+        setTimeout(function () { if (!window.__booted) { d.classList.remove('booting'); window.__booted = true; dispatchEvent(new Event('boot-done')); } }, 6000);
+      })();
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: profile.name,
+      url: Astro.site,
+      sameAs: [profile.github, profile.linkedin],
+      affiliation: { '@type': 'CollegeOrUniversity', name: 'University of Bucharest' },
+      knowsAbout: ['Machine Learning', 'Information Retrieval', 'Reinforcement Learning', 'Computer Vision', 'Data Science'],
+    })} />
+  </head>
+  <body>
+    <canvas class="latent" aria-hidden="true"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <div class="boot" aria-hidden="true">
+      <div class="boot-log mono">
+        <p><span class="ok">●</span> loading tokenizer</p>
+        <p><span class="ok">●</span> allocating tensors</p>
+        <p><span class="ok">●</span> restoring checkpoint <b>andrei-v1.pt</b></p>
+        <p><span class="ok">●</span> compiling shaders</p>
+      </div>
+      <div class="boot-mid">
+        <div class="boot-bar"><i></i></div>
+      </div>
+      <div class="boot-count"><span class="boot-n">000</span><small>%</small></div>
+      <div class="boot-panel a"></div><div class="boot-panel b"></div>
+    </div>
+
+    <slot />
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor" aria-hidden="true"><span class="cursor-label"></span></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+
+    <script>
+      import { gsap, reduced } from '../scripts/motion';
+
+      // ---- boot sequence ----
+      const d = document.documentElement;
+      const finish = () => {
+        d.classList.remove('booting');
+        (window as any).__booted = true;
+        try { sessionStorage.setItem('booted', '1'); } catch {}
+        dispatchEvent(new Event('boot-done'));
+      };
+      if (d.classList.contains('booting')) {
+        const fast = d.classList.contains('boot-fast');
+        const n = document.querySelector<HTMLElement>('.boot-n')!;
+        const bar = document.querySelector<HTMLElement>('.boot-bar i')!;
+        const lines = gsap.utils.toArray<HTMLElement>('.boot-log p');
+        const c = { v: 0 };
+        const tl = gsap.timeline({ onComplete: finish });
+        if (fast) tl.timeScale(3);
+        tl.to(c, {
+            v: 100, duration: 1.7, ease: 'power2.inOut',
+            onUpdate: () => {
+              n.textContent = String(Math.round(c.v)).padStart(3, '0');
+              bar.style.transform = `scaleX(${c.v / 100})`;
+              lines.forEach((l, i) => l.classList.toggle('on', c.v > (i + 0.5) * 22));
+            },
+          }, 0.1)
+          .to(['.boot-log', '.boot-mid', '.boot-count'], { opacity: 0, y: -30, duration: 0.45, ease: 'power2.in', stagger: 0.05 })
+          .to('.boot-panel.a', { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, '-=0.15')
+          .to('.boot-panel.b', { yPercent: 100, duration: 0.9, ease: 'expo.inOut' }, '<')
+          .call(() => { d.classList.add('boot-out'); dispatchEvent(new Event('boot-reveal')); }, [], '<0.35');
+      } else if (!(window as any).__booted) finish();
+      else dispatchEvent(new Event('boot-done'));
+
+      // ---- reveal on scroll (simple fades for blocks without GSAP) ----
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      );
+      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+      if (reduced) document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('in'));
+
+      // ---- easter egg: konami code toggles dropout(p=0.3) ----
+      const seq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+      let i = 0; let timer: number | undefined;
+      const dropout = () => {
+        const on = document.body.classList.toggle('dropout');
+        clearInterval(timer);
+        const tick = () => document.querySelectorAll('[data-drop]').forEach((el) => el.classList.toggle('dropped', Math.random() < 0.3));
+        if (on) { tick(); timer = window.setInterval(tick, 900); }
+        else document.querySelectorAll('.dropped').forEach((el) => el.classList.remove('dropped'));
+        window.dispatchEvent(new CustomEvent('toast', { detail: on ? 'nn.Dropout(p=0.3) enabled · regularising the page' : 'model.eval() · dropout disabled' }));
+      };
+      addEventListener('keydown', (e) => {
+        i = e.key === seq[i] ? i + 1 : e.key === seq[0] ? 1 : 0;
+        if (i === seq.length) { i = 0; dropout(); }
+      });
+      addEventListener('dropout', dropout);
+    </script>
+  </body>
+</html>

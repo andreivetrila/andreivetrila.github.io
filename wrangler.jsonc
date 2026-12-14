@@ -1,0 +1,17 @@
+/**
+ * Cloudflare Workers (static assets) deploy for the Astro build.
+ * `pnpm deploy:cf` builds the site and uploads ./dist.
+ * https://developers.cloudflare.com/workers/static-assets/
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "website",
+	"compatibility_date": "2026-12-08",
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "404-page"
+	},
+	"observability": {
+		"enabled": true
+	}
+}

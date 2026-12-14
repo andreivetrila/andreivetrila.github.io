@@ -1,0 +1,137 @@
+---
+const links = [
+  { href: '#work', label: 'Work' },
+  { href: '#lab', label: 'Lab' },
+  { href: '#stack', label: 'Stack' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <nav aria-label="Primary">
+      <ul>
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="tools">
+      <button class="tool" data-open-palette aria-label="Search the site">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <kbd class="kbd-k">Ctrl K</kbd>
+      </button>
+      <button class="tool" data-open-term aria-label="Open terminal">
+        <span class="mono">&gt;_</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="alt" aria-hidden="true">
+  <div class="alt-track"><div class="alt-fill"></div><div class="alt-peak">▲</div></div>
+  <div class="alt-read mono"><span class="alt-m">0</span> m</div>
+  <div class="alt-lbl mono">Moldoveanu · 2544 m</div>
+</div>
+
+<div class="toast mono" role="status" aria-live="polite"></div>
+
+<style>
+  .nav {
+    position: fixed; inset: 0 0 auto; z-index: 50;
+    transition: background 0.4s, border-color 0.4s, backdrop-filter 0.4s;
+    border-bottom: 1px solid transparent;
+  }
+  .nav.scrolled { background: rgba(251, 251, 249, 0.72); backdrop-filter: blur(14px) saturate(1.3); border-color: var(--line); }
+  .nav-in { display: flex; align-items: center; justify-content: flex-end; height: 68px; gap: 1rem; }
+  nav { position: absolute; left: 50%; transform: translateX(-50%); }
+  nav ul {
+    display: flex; gap: 0.15rem; list-style: none; margin: 0; padding: 0.25rem;
+    border: 1px solid var(--line-2); border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55); backdrop-filter: blur(12px) saturate(1.3);
+  }
+  nav a {
+    display: flex; align-items: baseline; gap: 0.35rem;
+    padding: 0.4rem 0.9rem; border-radius: 999px; text-decoration: none; font-size: 0.9rem; color: var(--mute);
+    transition: color 0.2s, background 0.2s;
+  }
+  nav a:hover { color: var(--paper); }
+  nav a.active { color: var(--paper); background: rgba(255, 194, 26,0.12); }
+  .tools { display: flex; gap: 0.5rem; }
+  .tool {
+    display: flex; align-items: center; gap: 0.5rem; height: 36px; padding: 0 0.75rem;
+    border: 1px solid var(--line-2); border-radius: 999px; background: rgba(255, 255, 255, 0.55); color: var(--mute);
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .tool:hover { color: var(--paper); border-color: var(--yellow); }
+  .tool kbd { font-size: 0.68rem; }
+
+  @media (max-width: 860px) { nav { display: none; } }
+  @media (max-width: 480px) { .kbd-k { display: none; } }
+
+  .alt {
+    position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 40;
+    display: flex; flex-direction: column; align-items: center; gap: 0.6rem; pointer-events: none;
+    opacity: 0; transition: opacity 0.5s;
+  }
+  .alt.show { opacity: 1; }
+  :global(html.in-gallery) .alt.show { opacity: 0; }
+  .alt-track { position: relative; width: 2px; height: 34vh; background: var(--line-2); border-radius: 2px; }
+  .alt-fill { position: absolute; bottom: 0; left: 0; width: 100%; height: 0; background: linear-gradient(to top, var(--blue), var(--accent)); box-shadow: 0 0 8px rgba(255, 74, 46,.5); }
+  .alt-peak { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--dim); transition: color .3s; }
+  .alt.summit .alt-peak { color: var(--accent); text-shadow: 0 0 10px var(--accent); }
+  .alt-read { font-size: 0.68rem; color: var(--paper); }
+  .alt-lbl { writing-mode: vertical-rl; font-size: 0.6rem; letter-spacing: 0.15em; color: var(--dim); text-transform: uppercase; }
+  @media (max-width: 1500px) { .alt { display: none; } }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 200%); z-index: 300;
+    padding: 0.75rem 1.1rem; border-radius: 10px; font-size: 0.8rem;
+    background: var(--paper); color: var(--ink); box-shadow: 0 20px 60px rgba(22, 21, 29,.2);
+    transition: transform 0.5s var(--ease), opacity .3s; opacity: 0; max-width: calc(100vw - 2rem);
+  }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; }
+</style>
+
+<script>
+  const nav = document.getElementById('nav')!;
+  const alt = document.querySelector<HTMLElement>('.alt')!;
+  const fill = alt.querySelector<HTMLElement>('.alt-fill')!;
+  const read = alt.querySelector<HTMLElement>('.alt-m')!;
+  const PEAK = 2544;
+  let summitShown = false;
+  const onScroll = () => {
+    const y = scrollY;
+    nav.classList.toggle('scrolled', y > 20);
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const p = max > 0 ? Math.min(1, y / max) : 0;
+    fill.style.height = `${p * 100}%`;
+    read.textContent = Math.round(p * PEAK).toLocaleString('en');
+    alt.classList.toggle('show', y > innerHeight * 0.5);
+    alt.classList.toggle('summit', p > 0.995);
+    if (p > 0.995 && !summitShown) {
+      summitShown = true;
+      dispatchEvent(new CustomEvent('toast', { detail: '▲ Summit reached · Vârful Moldoveanu, 2544 m. Thanks for the climb.' }));
+    }
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // active section highlight
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a')];
+  const so = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) links.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === `#${e.target.id}`));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  // observe every top-level section, so Hero/About (no nav link) clear the highlight
+  document.querySelectorAll('[data-latent][id]').forEach((s) => so.observe(s));
+
+  // mac shows ⌘K
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelectorAll('.kbd-k').forEach((k) => (k.textContent = '⌘K'));
+
+  // toasts
+  const toast = document.querySelector<HTMLElement>('.toast')!;
+  let t: number | undefined;
+  addEventListener('toast', (e) => {
+    toast.textContent = (e as CustomEvent<string>).detail;
+    toast.classList.add('show');
+    clearTimeout(t);
+    t = window.setTimeout(() => toast.classList.remove('show'), 3200);
+  });
+</script>

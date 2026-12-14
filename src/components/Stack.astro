@@ -1,0 +1,138 @@
+---
+import { skills } from '../data/site';
+const groups = [
+  { k: 'Languages', v: ['C++', 'Python', 'Java'] },
+  { k: 'ML & data', v: ['PyTorch', 'scikit-learn', 'NumPy', 'OpenCV', 'Pillow'] },
+  { k: 'Tooling', v: ['Git', 'CMake', 'Linux'] },
+  { k: 'Core areas', v: ['Data Structures & Algorithms', 'Reinforcement Learning', 'Information Retrieval', 'Computer Vision'] },
+  { k: 'Spoken', v: ['Romanian · native', 'English · full professional'] },
+];
+---
+<section id="stack" class="stack-s" data-latent>
+  <div class="wrap grid">
+    <div>
+      <h2 class="h-section" data-split>Attention weights</h2>
+      <p class="lede" data-reveal>
+        Which tools attended to which work. Hover a cell to read a weight; click a project to sort the
+        tools by it. The values are illustrative: brighter means more central.
+      </p>
+      <dl class="groups" data-reveal>
+        {groups.map((g) => (
+          <div class="g" data-drop>
+            <dt class="mono">{g.k}</dt>
+            <dd>{g.v.map((x) => <span class="chip">{x}</span>)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <div class="att" data-reveal style="--d:150ms">
+      <div class="att-h mono"><span>softmax(QKᵀ/√d)</span><span class="att-read">hover a cell · click a project</span></div>
+      <div class="mx" style={`--cols:${skills.cols.length}`}>
+        <span></span>
+        {skills.cols.map((c, j) => <button type="button" class="ch mono" data-col={j} aria-pressed="false" aria-label={`Sort tools by ${c}`}><span>{c}</span></button>)}
+        {skills.rows.map((r, i) => (
+          <>
+            <span class="rh mono">{r}</span>
+            {skills.w[i].map((w, j) => (
+              <span
+                class="cell"
+                style={`--w:${w}; --delay:${(i + j) * 35}ms`}
+                data-r={r}
+                data-c={skills.cols[j]}
+                data-w={w}
+                data-hover
+              ></span>
+            ))}
+          </>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+  .groups { margin: 2.5rem 0 0; display: flex; flex-direction: column; gap: 1.1rem; }
+  .g { display: grid; grid-template-columns: 120px 1fr; gap: 1rem; align-items: start; padding-bottom: 1.1rem; border-bottom: 1px dashed var(--line); }
+  dt { font-size: .9rem; color: var(--mute); padding-top: .2rem; }
+  dd { margin: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+  dd .chip { color: var(--paper); font-size: .76rem; }
+
+  .att { border: 1px solid var(--line-2); border-radius: 20px; padding: 1.4rem; background: rgba(255, 255, 255,.78); backdrop-filter: blur(14px); position: sticky; top: 100px; }
+  .att-h { display: flex; justify-content: space-between; font-size: .72rem; color: var(--mute); margin-bottom: 1.1rem; gap: 1rem; }
+  .att-read { color: var(--accent); text-align: right; }
+  .mx { display: grid; grid-template-columns: auto repeat(var(--cols), minmax(0, 1fr)); gap: 4px; align-items: center; }
+  .ch { height: 110px; position: relative; background: none; border: 0; padding: 0; color: inherit; }
+  .ch[aria-pressed='true'] span { color: var(--accent); }
+  .ch span { position: absolute; bottom: 4px; left: 50%; transform-origin: left bottom; transform: rotate(-55deg); font-size: .66rem; color: var(--mute); white-space: nowrap; }
+  .rh { font-size: .74rem; color: var(--mute); padding-right: .6rem; text-align: right; white-space: nowrap; }
+  .cell {
+    aspect-ratio: 2.1; border-radius: 5px;
+    background: rgba(22, 21, 29,.04);
+    position: relative; transition: transform .25s var(--ease);
+  }
+  .cell::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: color-mix(in oklab, #ffe2db, var(--accent) calc(var(--w) * 100%));
+    opacity: 0; transition: opacity .9s var(--ease) var(--delay);
+  }
+  .att.in .cell::after { opacity: 1; }
+  .att.in .cell[data-w="0"]::after { opacity: 0; }
+  .mx.focus .cell:not(.lit) { filter: brightness(.35); }
+  .mx.focus .rh.lit, .mx.focus .ch.lit span { color: var(--accent); }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .att { position: relative; top: 0; padding: 1rem; }
+    .ch { height: 96px; }
+    .rh { font-size: .64rem; padding-right: .3rem; }
+    .mx { gap: 3px; }
+    .cell { aspect-ratio: 1.5; border-radius: 4px; }
+    .att-h { flex-direction: column; gap: .3rem; }
+    .att-read { text-align: left; }
+    .g { grid-template-columns: 1fr; gap: .5rem; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cell:hover { transform: scale(1.15); z-index: 2; box-shadow: 0 0 0 2px var(--paper); }
+  }
+</style>
+
+<script>
+  import { gsap, reduced } from '../scripts/motion';
+  import { Flip } from 'gsap/Flip';
+  gsap.registerPlugin(Flip);
+  const mx = document.querySelector<HTMLElement>('.mx')!;
+  const read = document.querySelector<HTMLElement>('.att-read')!;
+  const cells = [...mx.querySelectorAll<HTMLElement>('.cell')];
+  const rhs = [...mx.querySelectorAll<HTMLElement>('.rh')];
+  const chs = [...mx.querySelectorAll<HTMLElement>('.ch')];
+  const IDLE = 'hover a cell · click a project';
+
+  /* click a project column: rows re-sort by that column's weight (GSAP Flip shows where each tool moves).
+     Click it again to restore the original order. */
+  const nCols = chs.length;
+  const rows = rhs.map((rh, i) => ({ rh, cells: cells.slice(i * nCols, (i + 1) * nCols), i }));
+  let sortedBy = -1;
+  const sortBy = (j: number) => {
+    sortedBy = sortedBy === j ? -1 : j;
+    const order = [...rows].sort((a, b) => sortedBy < 0 ? a.i - b.i : (+b.cells[sortedBy].dataset.w! - +a.cells[sortedBy].dataset.w!) || a.i - b.i);
+    const state = Flip.getState([...rhs, ...cells]);
+    order.forEach((r, k) => { r.rh.style.gridRow = String(k + 2); r.cells.forEach((c) => (c.style.gridRow = String(k + 2))); });
+    chs.forEach((c, k) => c.setAttribute('aria-pressed', String(k === sortedBy)));
+    Flip.from(state, { duration: reduced ? 0 : 0.5, ease: 'power3.inOut', stagger: 0.004 });
+    read.textContent = sortedBy < 0 ? IDLE : `sorted by ${chs[sortedBy].textContent}`;
+  };
+  chs.forEach((c, j) => c.addEventListener('click', () => sortBy(j)));
+  mx.addEventListener('pointerover', (e) => {
+    const c = (e.target as HTMLElement).closest<HTMLElement>('.cell');
+    if (!c) return;
+    mx.classList.add('focus');
+    cells.forEach((x) => x.classList.toggle('lit', x.dataset.r === c.dataset.r || x.dataset.c === c.dataset.c));
+    rhs.forEach((x) => x.classList.toggle('lit', x.textContent === c.dataset.r));
+    chs.forEach((x) => x.classList.toggle('lit', x.textContent === c.dataset.c));
+    const w = +c.dataset.w!;
+    read.textContent = w ? `${c.dataset.r} → ${c.dataset.c} · ${w.toFixed(2)}` : `${c.dataset.r} ✕ ${c.dataset.c}`;
+  });
+  mx.addEventListener('pointerleave', () => { mx.classList.remove('focus'); read.textContent = sortedBy < 0 ? IDLE : `sorted by ${chs[sortedBy].textContent}`; });
+</script>

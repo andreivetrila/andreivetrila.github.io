@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="404 · Vanishing gradient">
+  <main class="nf">
+    <div class="code mono">∇ = 0</div>
+    <h1>404: vanishing gradient</h1>
+    <p>This page isn't anywhere in my latent space. The gradient went to zero and the optimizer got lost.</p>
+    <pre class="mono">&gt;&gt;&gt; model.predict(this_url)
+KeyError: page not found in embedding table</pre>
+    <a class="btn primary" href={base}>Back to the global minimum</a>
+  </main>
+</Base>
+<style>
+  .nf { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.2rem; max-width: 820px; margin: 0 auto; padding: 2rem var(--pad); position: relative; z-index: 1; }
+  .code { font-size: clamp(4rem, 18vw, 11rem); line-height: 1; font-weight: 700; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 { font-size: clamp(2rem, 6vw, 4rem); letter-spacing: -0.04em; line-height: 1; margin: 0; }
+  p { color: var(--mute); max-width: 50ch; margin: 0; }
+  pre { color: var(--bone); background: rgba(255, 255, 255,.7); border: 1px solid var(--line-2); border-left: 2px solid var(--accent); padding: 1rem 1.2rem; border-radius: 12px; font-size: .85rem; overflow: auto; max-width: 100%; }
+</style>

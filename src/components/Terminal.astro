@@ -1,0 +1,187 @@
+---
+import { profile, projects, interests } from '../data/site';
+const data = {
+  profile: { ...profile, cv: import.meta.env.BASE_URL + profile.cv },
+  projects: projects.map((p) => ({ id: p.id, title: p.title, stack: p.stack, blurb: p.blurb, repo: p.repo ?? null })),
+  interests,
+};
+---
+<div class="term" role="dialog" aria-label="Terminal" hidden>
+  <div class="term-bar mono">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <span>andrei@unibuc: ~ (zsh)</span>
+    <button class="term-x" aria-label="Close terminal">✕</button>
+  </div>
+  <div class="term-out mono" aria-live="polite"></div>
+  <form class="term-line mono">
+    <span class="ps1">andrei@unibuc:~$</span>
+    <input type="text" aria-label="Terminal input" autocomplete="off" autocapitalize="off" spellcheck="false" />
+  </form>
+</div>
+<script is:inline type="application/json" id="term-data" set:html={JSON.stringify(data)}></script>
+
+<style>
+  .term { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 350; width: min(760px, calc(100vw - 24px)); height: min(460px, 70vh); display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid var(--line-2); box-shadow: 0 30px 80px rgba(22, 21, 29,.18), 0 0 40px rgba(255, 74, 46,.06); animation: up .35s var(--ease); }
+  .term[hidden] { display: none; }
+  @keyframes up { from { opacity: 0; transform: translate(-50%, 30px); } }
+  .term-bar { display: flex; align-items: center; justify-content: space-between; padding: .55rem .8rem; font-size: .72rem; color: var(--mute); border-bottom: 1px solid var(--line); background: rgba(22, 21, 29,.02); }
+  .dots { display: flex; gap: 6px; } .dots i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; } .dots i:nth-child(2) { background: #febc2e; } .dots i:nth-child(3) { background: #28c840; }
+  .term-x { background: none; border: 0; color: var(--mute); }
+  .term-out { flex: 1; overflow: auto; padding: .9rem 1rem .3rem; font-size: .8rem; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+  .term-line { display: flex; gap: .6rem; padding: .3rem 1rem .9rem; font-size: .8rem; }
+  .ps1 { color: var(--accent); white-space: nowrap; }
+  .term-line input { flex: 1; background: none; border: 0; outline: none; color: var(--paper); font: inherit; caret-color: var(--accent); min-width: 0; }
+  :global(.term-out .c) { color: var(--accent); } :global(.term-out .v) { color: var(--blue); } :global(.term-out .y) { color: var(--yellow); }
+  :global(.term-out .r) { color: var(--bone); } :global(.term-out .d) { color: var(--dim); } :global(.term-out a) { color: var(--yellow); }
+</style>
+
+<script>
+  const term = document.querySelector<HTMLElement>('.term')!;
+  const out = term.querySelector<HTMLElement>('.term-out')!;
+  const form = term.querySelector('form')!;
+  const input = term.querySelector('input')!;
+  const D = JSON.parse(document.getElementById('term-data')!.textContent!);
+  const P = D.profile;
+  const hist: string[] = []; let hi = 0; let booted = false; let inVim = false;
+
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+  const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+  const safeUrl = (u: string) => (/^https:\/\//i.test(u) || u.startsWith('/') ? u : '#');
+  const print = (html = '') => { out.insertAdjacentHTML('beforeend', html + '\n'); out.scrollTop = out.scrollHeight; };
+  const go = (sel: string) => { dispatchEvent(new CustomEvent('goto', { detail: sel })); };
+
+  const files: Record<string, () => string> = {
+    'about.txt': () => `${P.name}: CS student (English track) at the University of Bucharest.\nInto ML, information retrieval, computer vision and RL. Learns things by implementing them.`,
+    'contact.txt': () => `email    <a href="mailto:${esc(P.email)}">${esc(P.email)}</a>\ngithub   <a href="${esc(safeUrl(P.github))}" target="_blank" rel="noopener noreferrer">${esc(P.github)}</a>\nlinkedin <a href="${esc(safeUrl(P.linkedin))}" target="_blank" rel="noopener noreferrer">${esc(P.linkedin)}</a>`,
+    'skills.txt': () => `<span class="c">languages</span>  C++ · Python · Java\n<span class="c">ml</span>         PyTorch · scikit-learn · NumPy · OpenCV · Pillow\n<span class="c">tools</span>      Git · CMake · Linux\n<span class="c">areas</span>      DSA · RL · Information Retrieval · Computer Vision`,
+    'interests.txt': () => D.interests.join(' · '),
+    'cv.pdf': () => `<span class="d">binary file. try:</span> open cv`,
+  };
+
+  const cmds: Record<string, (a: string[]) => string | void> = {
+    help: () => [
+      '<span class="c">whoami</span>          who is this guy',
+      '<span class="c">ls</span> / <span class="c">cat</span> &lt;file&gt;  read files (about.txt, skills.txt, contact.txt…)',
+      '<span class="c">projects</span>        list projects',
+      '<span class="c">open</span> &lt;target&gt;   github | linkedin | cv | &lt;project-id&gt;',
+      '<span class="c">cd</span> &lt;section&gt;    work | lab | stack | contact',
+      '<span class="c">play</span>            connect four vs. the agent',
+      '<span class="c">search</span> &lt;query&gt;  BM25 search over this site',
+      '<span class="c">train</span>           re-initialise the hero network',
+      '<span class="c">neofetch</span>        system info',
+      '<span class="c">email</span>           say hi',
+      '<span class="c">clear</span> · <span class="c">exit</span>',
+      '<span class="d">psst: a few undocumented commands exist. so does a konami code.</span>',
+    ].join('\n'),
+    whoami: () => `<span class="c">${P.name}</span> · ${P.role} · ${P.location}`,
+    ls: () => Object.keys(files).map((f) => (f.endsWith('.pdf') ? `<span class="r">${f}</span>` : f)).join('  ') + '  <span class="v">projects/</span>',
+    cat: ([f]) => {
+      if (!f) return 'usage: cat &lt;file&gt;';
+      if (f.replace(/\/$/, '') === 'projects') return 'cat: projects: Is a directory. try: projects';
+      return own(files, f) ? files[f]() : `cat: ${esc(f)}: No such file or directory`;
+    },
+    projects: () => D.projects.map((p: any) => `<span class="c">${p.id.padEnd(16)}</span>${p.title}\n${' '.repeat(16)}<span class="d">${p.stack.join(' · ')}</span>`).join('\n') + '\n\n<span class="d">open &lt;id&gt; to view the source</span>',
+    open: ([t]) => {
+      const map: Record<string, string> = { github: P.github, linkedin: P.linkedin, cv: P.cv };
+      D.projects.forEach((p: any) => p.repo && (map[p.id] = p.repo));
+      if (!t || !own(map, t)) return `open: unknown target. options: ${Object.keys(map).join(', ')}`;
+      window.open(safeUrl(map[t]), '_blank', 'noopener,noreferrer');
+      return `opening ${esc(t)}…`;
+    },
+    cd: ([s]) => {
+      const ok = ['work', 'lab', 'stack', 'contact', 'about'];
+      if (!s || s === '~' || s === '/') { go('#top'); return; }
+      if (s === '..') return 'you are already at the root of this website.';
+      if (!ok.includes(s)) return `cd: no such section: ${esc(s)}`;
+      go(`#${s}`);
+    },
+    play: () => { go('#lab-c4'); return 'loading opponent… good luck.'; },
+    search: (a) => { dispatchEvent(new CustomEvent('palette-search', { detail: a.join(' ') })); close(); },
+    train: () => { go('#top'); dispatchEvent(new Event('reinit-hero')); close(); return; },
+    email: () => { location.href = `mailto:${P.email}`; return `opening mail client → ${esc(P.email)}`; },
+    neofetch: () => {
+      const art = [
+        '<span class="c">      ●───●</span>',
+        '<span class="c">     ╱ ╲ ╱ ╲</span>',
+        '<span class="v">    ●───●───●</span>',
+        '<span class="v">     ╲ ╱ ╲ ╱</span>',
+        '<span class="y">      ●───●</span>',
+        '',
+      ];
+      const info = [
+        `<span class="c">andrei</span>@<span class="c">unibuc</span>`,
+        '─────────────',
+        `<span class="c">OS</span>: Linux (of course)`,
+        `<span class="c">Host</span>: University of Bucharest, CS`,
+        `<span class="c">Shell</span>: C++ · Python · Java`,
+        `<span class="c">Kernel</span>: PyTorch / NumPy`,
+                `<span class="c">Hobbies</span>: weightlifting, mountains, travel`,
+      ];
+      return info.map((l, i) => { const a = art[i] ?? ''; return a + ' '.repeat(Math.max(1, 20 - a.replace(/<[^>]+>/g, '').length)) + l; }).join('\n');
+    },
+    clear: () => { out.innerHTML = ''; },
+    exit: () => { close(); },
+    history: () => hist.map((h, i) => `${String(i + 1).padStart(4)}  ${esc(h)}`).join('\n'),
+    date: () => new Date().toString(),
+    echo: (a) => esc(a.join(' ')),
+    pwd: () => '/home/andrei/portfolio',
+    // undocumented
+    sudo: (a) => a.join(' ').toLowerCase().includes('hire')
+      ? `<span class="c">[sudo] password for recruiter: ********</span>\nPermission granted ✓\n→ Contact: <a href="mailto:${esc(P.email)}">${esc(P.email)}</a>. Let's talk.`
+      : 'andrei is not in the sudoers file. This incident will be reported.',
+    rm: (a) => a.join(' ').includes('-rf') ? '<span class="r">rm: cannot remove "/": weights are frozen (requires_grad=False)</span>' : 'rm: missing operand',
+    vim: () => { inVim = true; return '<span class="d">~\n~\n~   VIM: you are now trapped. type :q to escape.\n~</span>'; },
+    ':q': () => { if (!inVim) return 'E37: not in vim. (but good instinct)'; inVim = false; return 'You escaped vim. Most people never do. 🎉'; },
+    python: () => '<span class="d">Python 3.12</span>\n>>> import torch\n>>> torch.cuda.is_available()\nFalse  <span class="d"># it\'s a static website, mate</span>',
+    dropout: () => { dispatchEvent(new Event('dropout')); return; },
+    summit: () => { dispatchEvent(new CustomEvent('goto', { detail: 'footer' })); return '▲ climbing to 2544 m…'; },
+    coffee: () => 'Error 418: I\'m a teapot.',
+    ping: () => 'PONG. latency: one gradient step.',
+    hello: () => 'hi! 👋  try <span class="c">help</span>',
+  };
+  cmds.hi = cmds.hello; cmds.cls = cmds.clear; cmds.q = cmds.exit; cmds.ll = cmds.ls; cmds['?'] = cmds.help;
+
+  function run(line: string) {
+    print(`<span class="c">andrei@unibuc:~$</span> ${esc(line)}`);
+    const [c, ...a] = line.trim().split(/\s+/);
+    if (!c) return;
+    hist.push(line); hi = hist.length;
+    const key = c.toLowerCase();
+    const fn = own(cmds, key) ? cmds[key] : undefined;
+    const res = fn ? fn(a) : `zsh: command not found: ${esc(c)}  <span class="d">(try help)</span>`;
+    if (typeof res === 'string') print(res);
+  }
+
+  function open() {
+    term.hidden = false;
+    if (!booted) {
+      booted = true;
+      print(`<span class="d">Last login: ${new Date().toDateString()} on ttys000</span>`);
+      print(`Welcome. Type <span class="c">help</span> to get started.\n`);
+    }
+    input.focus();
+  }
+  function close() { term.hidden = true; input.blur(); }
+
+  form.addEventListener('submit', (e) => { e.preventDefault(); run(input.value); input.value = ''; });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp') { hi = Math.max(0, hi - 1); input.value = hist[hi] ?? ''; e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { hi = Math.min(hist.length, hi + 1); input.value = hist[hi] ?? ''; e.preventDefault(); }
+    else if (e.key === 'Tab') {
+      e.preventDefault();
+      const [c, ...rest] = input.value.split(' ');
+      const pool = rest.length ? [...Object.keys(files), 'github', 'linkedin', 'cv', 'work', 'lab', 'stack', 'contact', ...D.projects.map((p: any) => p.id)] : Object.keys(cmds).filter((k) => k.length > 2 && !k.startsWith(':'));
+      const pre = rest.length ? rest[rest.length - 1] : c;
+      const m = pool.filter((k) => k.startsWith(pre));
+      if (m.length === 1) input.value = rest.length ? [c, ...rest.slice(0, -1), m[0]].join(' ') : m[0] + ' ';
+      else if (m.length > 1) print(esc(m.join('  ')));
+    } else if (e.key === 'Escape') close();
+    else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); out.innerHTML = ''; }
+  });
+  term.querySelector('.term-x')!.addEventListener('click', close);
+  addEventListener('keydown', (e) => {
+    if ((e.key === '`' || e.key === '~') && !(e.target as HTMLElement).closest('input, textarea')) { e.preventDefault(); term.hidden ? open() : close(); }
+  });
+  document.querySelectorAll('[data-open-term]').forEach((b) => b.addEventListener('click', open));
+  addEventListener('open-term', open);
+</script>

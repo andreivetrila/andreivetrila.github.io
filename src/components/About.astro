@@ -1,0 +1,245 @@
+---
+import { interests } from '../data/site';
+const rowA = [...interests, ...interests];
+const rowB = [...interests].reverse();
+const rowB2 = [...rowB, ...rowB];
+
+// the quote, word by word: [text, style]
+const manifesto: [string, string?][] = [
+  ['What'], ['I'], ['cannot', 'em'], ['create,', 'em'], ['I'], ['do'], ['not', 'g'], ['understand.', 'g'],
+];
+---
+<section id="about" class="about" data-latent>
+  <div class="mani">
+    <div class="wrap">
+      <p class="statement" data-drop aria-label={manifesto.map((t) => t[0]).join(' ')}>
+        {manifesto.map(([w, s]) => (
+          <><span class={`w ${s ?? ''}`} aria-hidden="true">{w}</span>{' '}</>
+        ))}
+      </p>
+      <p class="quote-by mono">— Richard Feynman, left on his blackboard</p>
+      <div class="mani-meter mono" aria-hidden="true"><i></i><span>reading · <b class="mm-p">0</b>%</span></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="cols">
+      <div class="bio" data-drop>
+        <p class="lead">
+          I'm Andrei, a Computer Science student on the English track at the University of Bucharest.
+        </p>
+        <p>
+          I'm most interested in <b>machine learning</b>, <b>information retrieval</b>,
+          <b>computer vision</b> and <b>reinforcement learning</b>, and in the data science that ties them together.
+        </p>
+        <p>
+          I came to ML through competitive programming. Olympiads and ICPC taught me to care about complexity,
+          edge cases and how things fail under a time limit. Now I'm applying the same habits to machine learning.
+        </p>
+      </div>
+
+      <figure class="play" data-drop>
+        <canvas class="play-cv" aria-label="Classification playground: click to add points, the model learns to separate them"></canvas>
+        <div class="play-bar mono">
+          <button type="button" data-cls class="on-a">class A</button>
+          <button type="button" data-preset="xor">XOR</button>
+          <button type="button" data-preset="circle">circle</button>
+          <button type="button" data-preset="blobs">blobs</button>
+          <button type="button" data-preset="clear">clear</button>
+        </div>
+        <p class="play-stat mono" aria-live="off">epoch 0 · loss – · acc –</p>
+        <figcaption class="mono">Click to add points. Shift-click or right-click adds the other class. A 2-8-1 network retrains live.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="marquees" aria-label="Interests">
+    <div class="marquee" data-marquee="70"><div class="track">{rowA.map((m) => <span>{m}<i>✦</i></span>)}</div></div>
+    <div class="marquee alt" data-marquee="50" data-reverse><div class="track">{rowB2.map((m) => <span>{m}<i>✦</i></span>)}</div></div>
+  </div>
+</section>
+
+<style>
+  .about { padding-top: 0; }
+  .mani { min-height: 100vh; display: flex; align-items: center; }
+  .statement {
+    font-family: var(--display); font-stretch: 88%;
+    font-size: clamp(2.3rem, 1.1rem + 4.6vw, 6.2rem);
+    line-height: .96; letter-spacing: -0.025em; font-weight: 650;
+    margin: 1.5rem 0 2rem; max-width: 20ch;
+  }
+  .w { opacity: .12; transition: opacity .2s linear; }
+  .w.on { opacity: 1; }
+  .w.em { font-weight: 850; font-stretch: 118%; color: var(--accent); }
+  .w.b { color: var(--paper); }
+  .w.g { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .quote-by { margin: 0 0 2rem; font-size: .78rem; letter-spacing: .08em; color: var(--mute); }
+  .mani-meter { display: flex; align-items: center; gap: 1rem; font-size: .7rem; color: var(--dim); }
+  .mani-meter i { display: block; width: 160px; height: 1px; background: var(--line-2); position: relative; overflow: hidden; }
+  .mani-meter i::after { content: ''; position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(var(--p, 0)); }
+  .mani-meter b { color: var(--accent); font-weight: 500; }
+
+  .cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; margin-top: clamp(3rem, 8vw, 6rem); }
+  .bio p { color: var(--mute); margin: 0 0 1.2rem; max-width: 60ch; }
+  .bio .lead { font-size: clamp(1.3rem, 1rem + 1vw, 1.9rem); line-height: 1.3; letter-spacing: -.02em; color: var(--paper); }
+  .bio b { color: var(--paper); font-weight: 500; }
+
+  .play { margin: 0; border: 1px solid var(--line-2); border-radius: 16px; background: rgba(255, 255, 255,.6); backdrop-filter: blur(14px); padding: .8rem; }
+  .play-cv { display: block; width: 100%; height: 260px; border-radius: 10px; cursor: crosshair; touch-action: manipulation; background: rgba(251, 251, 249,.55); }
+  .play-bar { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+  .play-bar button { font: inherit; font-size: .68rem; letter-spacing: .06em; padding: .3rem .6rem; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--mute); cursor: pointer; }
+  .play-bar button:hover { color: var(--paper); border-color: var(--dim); }
+  .play-bar [data-cls].on-a { color: var(--accent); border-color: var(--accent); }
+  .play-bar [data-cls].on-b { color: var(--blue); border-color: var(--blue); }
+  .play-stat { margin: .6rem 0 .2rem; font-size: .68rem; color: var(--bone); letter-spacing: .04em; }
+  .play figcaption { font-size: .64rem; line-height: 1.5; color: var(--dim); }
+
+  @media (max-width: 860px) {
+    .cols { grid-template-columns: 1fr; }
+    /* the About particle sphere sits behind the bio on narrow screens */
+    .bio p { text-shadow: 0 1px 2px var(--ink), 0 0 18px var(--ink); }
+  }
+
+  .marquees { margin-top: clamp(5rem, 10vw, 8rem); }
+  .marquee { border-top: 1px solid var(--line); overflow: hidden; padding: 1.1rem 0; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .marquee.alt { border-bottom: 1px solid var(--line); }
+  .track { display: flex; width: max-content; will-change: transform; }
+  .track span { font-family: var(--display); text-transform: uppercase; font-size: clamp(2.2rem, 5.5vw, 5rem); font-weight: 800; font-stretch: 75%; letter-spacing: -0.01em; line-height: 1.1; padding-right: 2.4rem; display: flex; align-items: center; gap: 2.4rem; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(22, 21, 29,.4); }
+  .track span:nth-child(odd) { font-stretch: 125%; font-weight: 700; color: var(--paper); -webkit-text-stroke: 0; }
+  .alt .track span:nth-child(odd) { color: var(--accent); }
+  .track i { font-style: normal; color: var(--accent); -webkit-text-stroke: 0; font-size: .45em; }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, reduced } from '../scripts/motion';
+
+  const words = [...document.querySelectorAll<HTMLElement>('.statement .w')];
+  const meter = document.querySelector<HTMLElement>('.mani-meter')!;
+  const pct = document.querySelector<HTMLElement>('.mm-p')!;
+  const set = (p: number) => {
+    const n = Math.round(p * words.length);
+    words.forEach((w, i) => w.classList.toggle('on', i < n));
+    meter.style.setProperty('--p', String(p));
+    pct.textContent = String(Math.round(p * 100));
+  };
+  if (reduced) set(1);
+  else {
+    const desk = matchMedia('(min-width: 900px)').matches;
+    ScrollTrigger.create({
+      trigger: '.mani',
+      start: desk ? 'top top' : 'top 75%',
+      end: desk ? '+=110%' : 'bottom 40%',
+      pin: desk,
+      scrub: true,
+      onUpdate: (s) => set(s.progress),
+    });
+  }
+  void gsap;
+
+  /* ---- "Teach it": 2-8-1 tanh MLP, plain SGD, trained live ---- */
+  const cv = document.querySelector<HTMLCanvasElement>('.play-cv')!;
+  const ctx = cv.getContext('2d')!;
+  const stat = document.querySelector<HTMLElement>('.play-stat')!;
+  const clsBtn = document.querySelector<HTMLButtonElement>('[data-cls]')!;
+  const GW = 40, GH = 30, H = 8, LR = 0.08;
+  type Pt = [number, number, number]; // x, y in [-1,1], label 0 (A) / 1 (B)
+  let pts: Pt[] = [], cls = 0, W = 0, HT = 0, vis = false, epoch = 0, loss = NaN, acc = NaN;
+  let w1: number[] = [], b1: number[] = [], w2: number[] = [], b2 = 0;
+  const rnd = () => Math.random() * 2 - 1;
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) * 0.9;
+  function init() {
+    w1 = Array.from({ length: H * 2 }, () => rnd() * 1.5); b1 = Array.from({ length: H }, rnd);
+    w2 = Array.from({ length: H }, () => rnd() * 0.8); b2 = 0; epoch = 0; loss = acc = NaN;
+  }
+  const hid = new Float64Array(H);
+  function fwd(x: number, y: number) {
+    let z = b2;
+    for (let j = 0; j < H; j++) { hid[j] = Math.tanh(w1[2 * j] * x + w1[2 * j + 1] * y + b1[j]); z += w2[j] * hid[j]; }
+    return 1 / (1 + Math.exp(-z));
+  }
+  function epochStep() {
+    if (!pts.length) return;
+    let l = 0, ok = 0;
+    for (let n = pts.length; n--; ) {
+      const [x, y, t] = pts[(Math.random() * pts.length) | 0];
+      const p = fwd(x, y), g = p - t; // dLoss/dz for sigmoid + cross-entropy
+      for (let j = 0; j < H; j++) {
+        const gh = g * w2[j] * (1 - hid[j] * hid[j]);
+        w2[j] -= LR * g * hid[j];
+        w1[2 * j] -= LR * gh * x; w1[2 * j + 1] -= LR * gh * y; b1[j] -= LR * gh;
+      }
+      b2 -= LR * g;
+    }
+    for (const [x, y, t] of pts) { const p = fwd(x, y); l -= Math.log(Math.max(1e-6, t ? p : 1 - p)); ok += (p > 0.5) === !!t ? 1 : 0; }
+    epoch++; loss = l / pts.length; acc = ok / pts.length;
+  }
+  // heatmap: one pixel per grid vertex, upscaled with bilinear smoothing (no cell seams)
+  const hm = document.createElement('canvas'); hm.width = GW + 1; hm.height = GH + 1;
+  const hctx = hm.getContext('2d')!, img = hctx.createImageData(GW + 1, GH + 1);
+  function draw() {
+    ctx.clearRect(0, 0, W, HT);
+    const cw = W / GW, ch = HT / GH, g: number[] = [];
+    for (let j = 0; j <= GH; j++) for (let i = 0; i <= GW; i++) g.push(fwd((i / GW) * 2 - 1, (j / GH) * 2 - 1));
+    const at = (i: number, j: number) => g[j * (GW + 1) + i];
+    g.forEach((p, k) => {
+      const o = k * 4;
+      img.data[o] = 255 + (43 - 255) * p; img.data[o + 1] = 74 + (89 - 74) * p; img.data[o + 2] = 46 + (255 - 46) * p; // accent -> blue
+      img.data[o + 3] = 255 * (0.06 + 0.3 * Math.abs(p - 0.5) * 2);
+    });
+    hctx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(hm, 0.5, 0.5, GW, GH, 0, 0, W, HT); // sample between vertex centres so edges map to edges
+    ctx.strokeStyle = 'rgba(22, 21, 29,.55)'; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { // marching squares at p = 0.5
+      const v = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+      const xy = [[i, j, i + 1, j], [i + 1, j, i + 1, j + 1], [i, j + 1, i + 1, j + 1], [i, j, i, j + 1]];
+      const e = [[0, 1], [1, 2], [3, 2], [0, 3]], c: number[][] = [];
+      e.forEach(([a, b], k) => {
+        if ((v[a] > 0.5) !== (v[b] > 0.5)) {
+          const t = (0.5 - v[a]) / (v[b] - v[a]), q = xy[k];
+          c.push([(q[0] + (q[2] - q[0]) * t) * cw, (q[1] + (q[3] - q[1]) * t) * ch]);
+        }
+      });
+      for (let k = 0; k + 1 < c.length; k += 2) { ctx.moveTo(c[k][0], c[k][1]); ctx.lineTo(c[k + 1][0], c[k + 1][1]); }
+    }
+    ctx.stroke();
+    for (const [x, y, t] of pts) {
+      ctx.fillStyle = t ? '#2b59ff' : '#ff4a2e'; ctx.strokeStyle = '#fbfbf9'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(((x + 1) / 2) * W, ((y + 1) / 2) * HT, 4.5, 0, 7); ctx.fill(); ctx.stroke();
+    }
+    stat.textContent = `epoch ${epoch} · loss ${isNaN(loss) ? '–' : loss.toFixed(3)} · acc ${isNaN(acc) ? '–' : Math.round(acc * 100) + '%'}`;
+  }
+  function loop() {
+    if (!vis) return;
+    for (let k = 0; k < (reduced ? 1 : 3); k++) epochStep();
+    draw(); requestAnimationFrame(loop);
+  }
+  const blob = (cx: number, cy: number, t: number, n: number, s = 0.16) => { for (let i = 0; i < n; i++) pts.push([cx + gauss() * s, cy + gauss() * s, t]); };
+  const presets: Record<string, () => void> = {
+    blobs: () => { blob(-0.5, -0.3, 0, 12); blob(0.5, 0.35, 1, 12); },
+    xor: () => { blob(-0.5, -0.5, 0, 7); blob(0.5, 0.5, 0, 7); blob(0.5, -0.5, 1, 7); blob(-0.5, 0.5, 1, 7); },
+    circle: () => { for (let i = 0; i < 12; i++) blob(0, 0, 0, 1, 0.22); for (let i = 0; i < 24; i++) { const a = (i / 24) * 6.283; pts.push([Math.cos(a) * 0.75 + gauss() * 0.05, Math.sin(a) * 0.75 + gauss() * 0.05, 1]); } },
+    clear: () => {},
+  };
+  function load(name: string) { pts = []; presets[name](); init(); draw(); }
+  function setCls(c: number) { cls = c; clsBtn.textContent = c ? 'class B' : 'class A'; clsBtn.className = c ? 'on-b' : 'on-a'; }
+  cv.addEventListener('contextmenu', (e) => e.preventDefault());
+  cv.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (pts.length >= 300) return;
+    const r = cv.getBoundingClientRect();
+    const t = e.shiftKey || e.button === 2 ? 1 - cls : cls;
+    pts.push([((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1, t]);
+    draw();
+  });
+  clsBtn.addEventListener('click', () => setCls(1 - cls));
+  document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => b.addEventListener('click', () => load(b.dataset.preset!)));
+  function size() {
+    const d = Math.min(2, devicePixelRatio || 1);
+    W = cv.clientWidth; HT = cv.clientHeight;
+    cv.width = W * d; cv.height = HT * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    draw();
+  }
+  load('blobs'); size(); addEventListener('resize', size);
+  new IntersectionObserver(([e]) => { const was = vis; vis = e.isIntersecting; if (vis && !was) requestAnimationFrame(loop); }).observe(cv);
+</script>

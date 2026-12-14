@@ -1,0 +1,168 @@
+---
+import { profile, projects } from '../data/site';
+const base = import.meta.env.BASE_URL;
+// static "action" documents; section documents are harvested from the DOM at runtime
+const actions = [
+  { t: 'Play Connect Four against the agent', b: 'game minimax alpha beta reinforcement learning q-learning lab play', href: '#lab-c4', kind: 'lab' },
+  { t: 'Compress an image with k-means', b: 'kmeans clustering colour color quantization upload image compression lab', href: '#lab-kmeans', kind: 'lab' },
+  { t: 'Watch an HNSW search', b: 'vector search nearest neighbour neighbor graph hnsw index embeddings lab retrieval', href: '#lab-hnsw', kind: 'lab' },
+  { t: 'Email Andrei', b: `contact mail email hire internship ${profile.email}`, href: `mailto:${profile.email}`, kind: 'action' },
+  { t: 'Open GitHub', b: 'github code repositories source', href: profile.github, kind: 'link' },
+  { t: 'Open LinkedIn', b: 'linkedin profile network', href: profile.linkedin, kind: 'link' },
+  { t: 'Download CV (PDF)', b: 'cv resume curriculum vitae pdf download', href: base + profile.cv, kind: 'link' },
+  { t: 'Open the terminal', b: 'terminal shell console command line cli hacker', href: 'term', kind: 'action' },
+  { t: 'Toggle dropout mode', b: 'dropout regularization easter egg fun konami', href: 'dropout', kind: 'action' },
+  ...projects.filter((p) => p.repo).map((p) => ({ t: `Source: ${p.title}`, b: `${p.stack.join(' ')} ${p.blurb} repository code github`, href: p.repo!, kind: 'link' })),
+];
+---
+<div class="pal" role="dialog" aria-modal="true" aria-label="Search" hidden>
+  <div class="pal-back" data-close></div>
+  <div class="pal-box">
+    <div class="pal-in">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" placeholder="Search projects, skills, the lab…" aria-label="Search" autocomplete="off" spellcheck="false" />
+      <kbd>esc</kbd>
+    </div>
+    <ul class="pal-res" role="listbox"></ul>
+    <div class="pal-foot mono"><span class="pal-stat">BM25 · k1=1.2 · b=0.75</span><span>↑↓ navigate · ↵ open</span></div>
+  </div>
+</div>
+<script is:inline type="application/json" id="pal-actions" set:html={JSON.stringify(actions)}></script>
+
+<style>
+  .pal { position: fixed; inset: 0; z-index: 400; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 1rem 1rem; }
+  .pal[hidden] { display: none; }
+  .pal-back { position: absolute; inset: 0; background: rgba(22, 21, 29,.28); backdrop-filter: blur(6px); animation: fade .2s; }
+  .pal-box { position: relative; width: min(640px, 100%); border: 1px solid var(--line-2); border-radius: 16px; background: rgba(255, 255, 255,.97); box-shadow: 0 30px 80px rgba(22, 21, 29,.18), 0 0 0 1px rgba(43, 89, 255,.15); overflow: hidden; animation: pop .25s var(--ease); }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(-10px) scale(.98); } }
+  .pal-in { display: flex; align-items: center; gap: .8rem; padding: 1rem 1.1rem; border-bottom: 1px solid var(--line); color: var(--mute); }
+  .pal-in input { flex: 1; background: none; border: 0; outline: none; color: var(--paper); font: inherit; font-size: 1.05rem; }
+  .pal-res { list-style: none; margin: 0; padding: .4rem; max-height: 52vh; overflow: auto; }
+  :global(.pal-res li) { display: flex; align-items: center; gap: .8rem; padding: .7rem .8rem; border-radius: 10px; cursor: pointer; }
+  :global(.pal-res li.sel) { background: rgba(255, 74, 46,.1); }
+  :global(.pal-res li.sel .pt) { color: var(--accent); }
+  :global(.pal-res .pk) { font-family: var(--mono); font-size: .62rem; text-transform: uppercase; padding: .15rem .4rem; border-radius: 4px; border: 1px solid var(--line-2); color: var(--mute); min-width: 4.4rem; text-align: center; }
+  :global(.pal-res .pt) { flex: 1; }
+  :global(.pal-res .ps) { font-family: var(--mono); font-size: .66rem; color: var(--dim); }
+  :global(.pal-res .empty) { color: var(--mute); cursor: default; }
+  :global(.pal-res mark) { background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .pal-foot { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 1.1rem; border-top: 1px solid var(--line); font-size: .65rem; color: var(--dim); }
+</style>
+
+<script>
+  type Doc = { t: string; b: string; href: string; kind: string };
+  const pal = document.querySelector<HTMLElement>('.pal')!;
+  const input = pal.querySelector('input')!;
+  const list = pal.querySelector<HTMLElement>('.pal-res')!;
+  const stat = pal.querySelector<HTMLElement>('.pal-stat')!;
+  const actions: Doc[] = JSON.parse(document.getElementById('pal-actions')!.textContent!);
+
+  const STOP = new Set('a an and are as at be by for from has have i in is it its my of on or so that the this to was with you your me'.split(' '));
+  const tok = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^\w\s+#]/g, ' ').split(/\s+/).filter((w) => w && !STOP.has(w));
+  const stem = (w: string) => w.replace(/(ing|ed|es|s)$/, '') || w;
+
+  let docs: Doc[] = [];
+  let tfs: Map<string, number>[] = [], lens: number[] = [], df = new Map<string, number>(), avg = 1;
+
+  function harvest() {
+    const sec: Doc[] = [];
+    document.querySelectorAll<HTMLElement>('section[id]').forEach((s) => {
+      const h = s.querySelector('h2, h1')?.textContent?.trim() || s.id;
+      sec.push({ t: h, b: (s.querySelector('.lede, .statement, .tag')?.textContent || '') + ' ' + s.id, href: `#${s.id}`, kind: 'section' });
+    });
+    document.querySelectorAll<HTMLElement>('.card').forEach((c) => {
+      const h = c.querySelector('h3')?.textContent || '';
+      sec.push({ t: h, b: c.textContent || '', href: '#work', kind: 'project' });
+    });
+    docs = [...sec, ...actions];
+    tfs = docs.map((d) => {
+      const m = new Map<string, number>();
+      // title counts double
+      [...tok(d.t), ...tok(d.t), ...tok(d.b)].map(stem).forEach((w) => m.set(w, (m.get(w) || 0) + 1));
+      return m;
+    });
+    lens = tfs.map((m) => [...m.values()].reduce((a, b) => a + b, 0));
+    avg = lens.reduce((a, b) => a + b, 0) / lens.length;
+    df = new Map();
+    tfs.forEach((m) => m.forEach((_, w) => df.set(w, (df.get(w) || 0) + 1)));
+  }
+
+  function bm25(q: string) {
+    const k1 = 1.2, b = 0.75, N = docs.length;
+    const terms = tok(q).map(stem);
+    const scores = docs.map((_, i) => {
+      let s = 0;
+      for (const t of terms) {
+        // prefix match so results update while typing
+        let tf = 0, dft = 0;
+        tfs[i].forEach((c, w) => { if (w.startsWith(t)) tf += c; });
+        df.forEach((c, w) => { if (w.startsWith(t)) dft = Math.max(dft, c); });
+        if (!tf) continue;
+        const idf = Math.log(1 + (N - dft + 0.5) / (dft + 0.5));
+        s += idf * (tf * (k1 + 1)) / (tf + k1 * (1 - b + b * lens[i] / avg));
+      }
+      return { i, s };
+    });
+    return scores.filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 8);
+  }
+
+  let sel = 0, cur: { i: number; s: number }[] = [];
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+  function render() {
+    const q = input.value.trim();
+    const t0 = performance.now();
+    cur = q ? bm25(q) : actions.slice(0, 8).map((_, j) => ({ i: docs.length - actions.length + j, s: 0 }));
+    const dt = performance.now() - t0;
+    stat.textContent = q ? `BM25 · ${cur.length} hits over ${docs.length} docs · ${dt.toFixed(2)} ms` : 'BM25 · k1=1.2 · b=0.75';
+    const terms = tok(q);
+    // match on the raw text, escape each piece afterwards (never regex over escaped HTML)
+    const re = terms.length ? new RegExp(`\\b(?:${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\w*`, 'gi') : null;
+    const hl = (s: string) => {
+      if (!re) return esc(s);
+      let h = '', last = 0;
+      for (const m of s.matchAll(re)) {
+        if (!m[0]) continue;
+        h += esc(s.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>';
+        last = m.index! + m[0].length;
+      }
+      return h + esc(s.slice(last));
+    };
+    sel = Math.min(sel, Math.max(0, cur.length - 1));
+    list.innerHTML = cur.length
+      ? cur.map((r, j) => `<li role="option" data-j="${j}" class="${j === sel ? 'sel' : ''}"><span class="pk">${docs[r.i].kind}</span><span class="pt">${hl(docs[r.i].t)}</span>${r.s ? `<span class="ps">${r.s.toFixed(2)}</span>` : ''}</li>`).join('')
+      : `<li class="empty">No documents scored above 0 for “${esc(q)}”. Try "rl", "search" or "c++".</li>`;
+  }
+  function go(j: number) {
+    const r = cur[j]; if (!r) return;
+    const d = docs[r.i];
+    close();
+    if (d.href === 'term') dispatchEvent(new Event('open-term'));
+    else if (d.href === 'dropout') dispatchEvent(new Event('dropout'));
+    else if (d.href.startsWith('#')) dispatchEvent(new CustomEvent('goto', { detail: d.href }));
+    else if (d.href.startsWith('mailto:')) location.href = d.href;
+    else if (/^https:\/\//i.test(d.href) || d.href.startsWith('/')) open(d.href, '_blank', 'noopener,noreferrer');
+  }
+  function openPal() {
+    if (!docs.length) harvest();
+    pal.hidden = false; input.value = ''; sel = 0; render();
+    input.focus();
+  }
+  function close() { pal.hidden = true; input.blur(); }
+
+  input.addEventListener('input', () => { sel = 0; render(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { sel = Math.min(cur.length - 1, sel + 1); render(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); render(); e.preventDefault(); }
+    else if (e.key === 'Enter' && !pal.hidden) go(sel);
+  });
+  list.addEventListener('click', (e) => { const li = (e.target as HTMLElement).closest<HTMLElement>('li[data-j]'); if (li) go(+li.dataset.j!); });
+  pal.querySelector('[data-close]')!.addEventListener('click', close);
+  addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.hidden ? openPal() : close(); }
+    else if (e.key === 'Escape' && !pal.hidden) close();
+    else if (e.key === '/' && pal.hidden && !(e.target as HTMLElement).closest('input, textarea, .term')) { e.preventDefault(); openPal(); }
+  });
+  document.querySelectorAll('[data-open-palette]').forEach((b) => b.addEventListener('click', openPal));
+  addEventListener('palette-search', (e) => { openPal(); input.value = (e as CustomEvent<string>).detail || ''; render(); });
+</script>

@@ -1,0 +1,178 @@
+---
+import { profile } from '../data/site';
+const base = import.meta.env.BASE_URL;
+const links = [
+  { k: 'GitHub', v: `@${profile.githubHandle}`, href: profile.github },
+  { k: 'LinkedIn', v: 'Andrei Vetrila', href: profile.linkedin },
+  { k: 'Curriculum Vitae', v: 'PDF', href: base + profile.cv },
+];
+---
+<section id="contact" class="contact" data-latent>
+  <div class="wrap">
+    <h2 class="big" data-split>
+      Attention is all you need.<br />
+      <span class="dim2">An email works too.</span>
+    </h2>
+
+    <div class="mail-row" data-reveal>
+      <a class="mail" href={`mailto:${profile.email}`} data-hover>
+        <span class="grad-text">{profile.email}</span>
+        <span class="arr">↗</span>
+      </a>
+      <button class="btn copy" data-copy={profile.email}>Copy</button>
+    </div>
+    <p class="lede" data-reveal>
+      Internships, research, competition teams, or a conversation about retrieval, RL or anything with a
+      loss function.
+    </p>
+
+    <div class="links">
+      {links.map((l, i) => (
+        <a class="lk" href={l.href} target="_blank" rel="noopener" data-reveal style={`--d:${i * 90}ms`} data-drop>
+          <span class="k mono">{l.k}</span>
+          <span class="v">{l.v}</span>
+          <span class="arr">↗</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <canvas class="land" aria-label="A loss landscape. Click to drop a ball and watch it run gradient descent."></canvas>
+  <div class="foot-ui wrap">
+    <div class="mono f-hint">↓ click the landscape to drop a ball · <span class="f-count">0</span> converged</div>
+    <div class="foot-bar">
+      <span class="mono">© 2026 {profile.name} · {profile.location}</span>
+      <span class="mono hide-sm">Astro, three.js, GSAP, Lenis · press <kbd>`</kbd> for a terminal</span>
+      <a href="#top" class="mono up">↑ back to the top</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .big { font-family: var(--display); font-size: clamp(2.6rem, 1rem + 6.5vw, 7.5rem); line-height: .9; letter-spacing: -0.02em; font-weight: 850; font-stretch: 82%; text-transform: uppercase; margin: 0 0 2.5rem; text-wrap: balance; }
+  .big .dim2 { color: var(--mute); }
+  .mail-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .mail { display: inline-flex; align-items: center; gap: .8rem; text-decoration: none; font-size: clamp(1.3rem, 1rem + 2.4vw, 3rem); font-weight: 500; letter-spacing: -0.03em; border-bottom: 2px solid var(--line-2); padding-bottom: .3rem; transition: border-color .3s; overflow-wrap: anywhere; max-width: 100%; }
+  .mail .arr { color: var(--accent); transition: transform .2s var(--ease); }
+
+  .links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 3rem; }
+  .lk { position: relative; display: flex; flex-direction: column; gap: .35rem; padding: 1.5rem 1.5rem 1.4rem; border: 1px solid var(--line-2); border-radius: 18px; text-decoration: none; overflow: hidden; background: rgba(255, 255, 255,.5); backdrop-filter: blur(12px); transition: border-color .2s, background .2s, transform .2s var(--ease); isolation: isolate; }
+  .lk::before { content: ''; position: absolute; inset: 0; background: radial-gradient(260px circle at 100% 0, rgba(255, 74, 46,.22), transparent 70%); opacity: 0; transition: opacity .4s; z-index: -1; }
+  .lk:focus-visible { border-color: rgba(255, 74, 46,.7); }
+  .lk:focus-visible::before { opacity: 1; }
+  .k { font-size: .85rem; color: var(--dim); transition: color .2s; }
+  .v { font-family: var(--display); font-size: 1.5rem; font-weight: 700; font-stretch: 90%; letter-spacing: -.01em; }
+  .lk .arr { position: absolute; top: 1.2rem; right: 1.3rem; font-size: 1.2rem; color: var(--mute); transition: transform .2s var(--ease), color .2s; }
+  @media (hover: hover) and (pointer: fine) {
+    .mail:hover { border-color: var(--accent); }
+    .mail:hover .arr { transform: translate(4px, -4px); }
+    .lk:hover { border-color: rgba(255, 74, 46,.7); transform: translateY(-3px); }
+    .lk:hover::before { opacity: 1; }
+    .lk:hover .k { color: var(--yellow); }
+    .lk:hover .arr { transform: translate(3px, -3px); color: var(--accent); }
+  }
+  @media (max-width: 760px) { .links { grid-template-columns: 1fr; } }
+
+  .foot { position: relative; height: clamp(340px, 50vw, 520px); border-top: 1px solid var(--line); overflow: hidden; }
+  .foot::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(251, 251, 249,.85), transparent 28%), linear-gradient(to bottom, rgba(251, 251, 249,.7), transparent 22%); }
+  .land { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+  .foot-ui { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding-top: 1.4rem; padding-bottom: 1.4rem; pointer-events: none; }
+  .f-hint { font-size: .72rem; letter-spacing: .04em; color: var(--mute); }
+  .f-count { color: var(--accent); }
+  .foot-bar { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem 1rem; flex-wrap: wrap; font-size: .7rem; letter-spacing: .04em; color: var(--mute); padding-top: .9rem; border-top: 1px solid var(--line); }
+  .foot-bar a { pointer-events: auto; text-decoration: none; }
+  .foot-bar a:hover, .foot-bar a:focus-visible { color: var(--accent); }
+  @media (max-width: 760px) { .hide-sm { display: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy!); b.textContent = 'Copied ✓'; }
+    catch { b.textContent = 'Copy failed'; }
+    setTimeout(() => (b.textContent = 'Copy'), 1800);
+  }));
+
+  // ---- loss landscape with gradient descent + momentum ----
+  const cv = document.querySelector<HTMLCanvasElement>('.land')!;
+  const ctx = cv.getContext('2d')!;
+  const countEl = document.querySelector<HTMLElement>('.f-count')!;
+  let W = 0, H = 0, dpr = 1, bg: HTMLCanvasElement | null = null, conv = 0;
+  // a non-convex surface on [-3,3]^2: one global minimum and a few local traps
+  const f = (x: number, y: number) =>
+    0.12 * (x * x + y * y) - 1.6 * Math.exp(-((x - 1.2) ** 2 + (y + 0.4) ** 2) / 0.5)
+    - 0.9 * Math.exp(-((x + 1.5) ** 2 + (y - 0.9) ** 2) / 0.4) - 0.6 * Math.exp(-((x + 0.2) ** 2 + (y + 1.8) ** 2) / 0.3)
+    + 0.15 * Math.sin(2 * x) * Math.cos(2 * y);
+  const grad = (x: number, y: number) => { const h = 1e-3; return [(f(x + h, y) - f(x - h, y)) / (2 * h), (f(x, y + h) - f(x, y - h)) / (2 * h)]; };
+  const toX = (px: number) => ((px / W) * 2 - 1) * 3 * (W / H > 1.6 ? W / H / 1.6 : 1);
+  const toY = (py: number) => ((py / H) * 2 - 1) * 3;
+  const fromX = (x: number) => ((x / (3 * (W / H > 1.6 ? W / H / 1.6 : 1)) + 1) / 2) * W;
+  const fromY = (y: number) => ((y / 3 + 1) / 2) * H;
+
+  type Ball = { x: number; y: number; vx: number; vy: number; trail: [number, number][]; done: boolean; c: string };
+  let balls: Ball[] = [];
+  const cols = ['#ff4a2e', '#ffc21a', '#2b59ff', '#16151d', '#ffc21a'];
+
+  function renderBg() {
+    bg = document.createElement('canvas');
+    bg.width = W * dpr; bg.height = H * dpr;
+    const b = bg.getContext('2d')!;
+    b.scale(dpr, dpr);
+    const step = 2;
+    let lo = Infinity, hi = -Infinity;
+    const vals: number[][] = [];
+    for (let py = 0; py < H; py += step) {
+      const row: number[] = [];
+      for (let px = 0; px < W; px += step) { const v = f(toX(px), toY(py)); row.push(v); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+      vals.push(row);
+    }
+    for (let j = 0; j < vals.length; j++)
+      for (let i = 0; i < vals[j].length; i++) {
+        const t = (vals[j][i] - lo) / (hi - lo);
+        const band = Math.floor(t * 18);
+        const edge = Math.abs(t * 18 - band - 0.5) > 0.44;
+        b.fillStyle = edge ? `rgba(43, 89, 255,${0.34 - t * 0.2})` : `rgba(43, 89, 255,${0.1 * (1 - t)})`; // valleys tinted blue, contour lines darker
+        b.fillRect(i * step, j * step, step, step);
+      }
+  }
+  function resize() {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    renderBg();
+  }
+  function drop(px: number, py: number) {
+    balls.push({ x: toX(px), y: toY(py), vx: 0, vy: 0, trail: [], done: false, c: cols[balls.length % cols.length] });
+    if (balls.length > 14) balls.shift();
+  }
+  function loop() {
+    if (!W) return;
+    ctx.clearRect(0, 0, W, H);
+    if (bg) ctx.drawImage(bg, 0, 0, W, H);
+    for (const b of balls) {
+      if (!b.done) {
+        const [gx, gy] = grad(b.x, b.y);
+        b.vx = 0.9 * b.vx - 0.02 * gx; b.vy = 0.9 * b.vy - 0.02 * gy; // SGD with momentum
+        b.x += b.vx; b.y += b.vy;
+        b.trail.push([b.x, b.y]); if (b.trail.length > 160) b.trail.shift();
+        if (Math.hypot(b.vx, b.vy) < 0.0008 && b.trail.length > 30) { b.done = true; conv++; countEl.textContent = String(conv); }
+      }
+      ctx.strokeStyle = b.c; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.5; ctx.beginPath();
+      b.trail.forEach(([x, y], i) => (i ? ctx.lineTo(fromX(x), fromY(y)) : ctx.moveTo(fromX(x), fromY(y))));
+      ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.fillStyle = b.c; ctx.shadowColor = b.c; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(fromX(b.x), fromY(b.y), b.done ? 5 : 4, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+    }
+    if (vis) requestAnimationFrame(loop);
+  }
+  let vis = false, seeded = false;
+  new IntersectionObserver(([e]) => {
+    const was = vis; vis = e.isIntersecting;
+    if (vis && !seeded) { seeded = true; resize(); for (let i = 0; i < 4; i++) drop(Math.random() * W, Math.random() * H); }
+    if (vis && !was) requestAnimationFrame(loop);
+  }).observe(cv);
+  cv.addEventListener('click', (e) => { const r = cv.getBoundingClientRect(); drop(e.clientX - r.left, e.clientY - r.top); });
+  addEventListener('resize', () => { if (seeded) resize(); });
+</script>

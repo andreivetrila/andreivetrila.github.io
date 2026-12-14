@@ -1,0 +1,623 @@
+---
+---
+<section id="lab" class="lab" data-latent>
+  <div class="wrap">
+    <div class="lab-head">
+      <h2 class="h-section" data-split>Three demos you can run</h2>
+      <p class="lede" data-reveal>
+        Small in-browser versions of the ideas behind my projects. They run on your machine,
+        with no server and no ML libraries.
+      </p>
+    </div>
+
+    <!-- ===================== EXP 01 · K-MEANS ===================== -->
+    <article class="exp" id="lab-kmeans" data-reveal>
+      <header class="exp-bar mono"><span class="tag">EXP-01</span> k-means colour quantization <span class="sp"></span><span class="live"><i></i>live</span></header>
+      <div class="exp-grid">
+        <div class="notes">
+          <h3>Compress a sunset into <var>k</var> colours.</h3>
+          <p>
+            Each pixel is a point in RGB space. K-means finds <b>k</b> centroids, and every pixel is replaced by its nearest one.
+            Fewer colours means fewer bits per pixel. Drag the slider on the image to compare.
+          </p>
+          <label class="ctl">
+            <span class="mono">k = <b class="km-kv">8</b></span>
+            <input type="range" class="km-k" min="2" max="32" value="8" aria-label="Number of clusters k" />
+          </label>
+          <div class="row">
+            <button class="btn sm km-run">↻ Re-run k-means++</button>
+            <label class="btn sm">⇪ Your image<input type="file" accept="image/*" class="km-file" hidden /></label>
+          </div>
+          <div class="palette km-pal" aria-label="Cluster centroids"></div>
+          <div class="statgrid mono">
+            <div><span>iteration</span><b class="km-it">0</b></div>
+            <div><span>MSE / pixel</span><b class="km-mse">-</b></div>
+            <div><span>bits / pixel</span><b class="km-bpp">24 → 3</b></div>
+            <div><span>raw size</span><b class="km-save acid">−87.5%</b></div>
+          </div>
+        </div>
+        <div class="stage km-stage">
+          <div class="km-frame">
+            <canvas class="km-orig"></canvas>
+            <canvas class="km-q"></canvas>
+            <div class="km-handle" style="left:50%"><span>⟷</span></div>
+            <span class="lbl l mono">original · 24-bit</span>
+            <span class="lbl r mono km-lbl">k = 8</span>
+          </div>
+          <div class="km-cubebox">
+            <canvas class="km-cube" width="300" height="230" aria-label="RGB cube with pixel samples coloured by cluster"></canvas>
+            <p class="cap mono">Sampled pixels in RGB space, coloured by cluster. ✕ marks the centroids.</p>
+          </div>
+          <p class="privacy mono">Uploaded images never leave your browser.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===================== EXP 02 · CONNECT FOUR ===================== -->
+    <article class="exp" id="lab-c4" data-reveal>
+      <header class="exp-bar mono"><span class="tag">EXP-02</span> connect four · minimax baseline <span class="sp"></span><span class="live"><i></i>live</span></header>
+      <div class="exp-grid">
+        <div class="notes">
+          <h3>Beat the baseline.</h3>
+          <p>
+            My Q-learning agents were benchmarked against a Minimax player. This is that baseline, rebuilt in JS with
+            alpha-beta pruning. The bars above the board show its <b>value estimate</b> for each column.
+            Red means it likes the move, blue means it sees a loss coming.
+          </p>
+          <label class="ctl">
+            <span class="mono">search depth</span>
+            <div class="seg c4-depth" role="radiogroup" aria-label="Agent strength">
+              <button data-d="2" role="radio">2 · ε-greedy</button>
+              <button data-d="5" role="radio" class="on">5 · solid</button>
+              <button data-d="7" role="radio">7 · ruthless</button>
+            </div>
+          </label>
+          <div class="row">
+            <button class="btn sm c4-new">New game</button>
+            <button class="btn sm c4-swap">Agent moves first</button>
+          </div>
+          <div class="score mono">
+            <div><span>you</span><b class="c4-you">0</b></div>
+            <div><span>draw</span><b class="c4-draw">0</b></div>
+            <div><span>agent</span><b class="c4-ai">0</b></div>
+          </div>
+          <div class="statgrid mono">
+            <div><span>positions searched</span><b class="c4-nodes">-</b></div>
+            <div><span>think time</span><b class="c4-ms">-</b></div>
+          </div>
+          <a class="src mono" href="https://github.com/WiseAndrei4/Reinforcement-Learning-Connect-Four" target="_blank" rel="noopener">→ The Q-learning agents live in the repo</a>
+        </div>
+        <div class="stage c4-stage">
+          <div class="c4-status mono">Your move. You're <i class="disc you"></i></div>
+          <div class="c4-q" aria-hidden="true"></div>
+          <div class="c4-board" role="grid" aria-label="Connect Four board"></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===================== EXP 03 · HNSW ===================== -->
+    <article class="exp" id="lab-hnsw" data-reveal>
+      <header class="exp-bar mono"><span class="tag">EXP-03</span> hnsw · approximate nearest neighbours <span class="sp"></span><span class="live"><i></i>live</span></header>
+      <div class="exp-grid">
+        <div class="notes">
+          <h3>Search a small world.</h3>
+          <p>
+            The core of my search engine is an HNSW index: a stack of proximity graphs, sparse at the top and dense at the bottom.
+            A query <b>zooms in</b> greedily, layer by layer. <b>Click anywhere</b> on the map to drop a query vector and watch it.
+          </p>
+          <label class="ctl">
+            <span class="mono">ef_search = <b class="hn-efv">16</b></span>
+            <input type="range" class="hn-ef" min="1" max="64" value="16" aria-label="ef search" />
+          </label>
+          <label class="ctl">
+            <span class="mono">vectors</span>
+            <div class="seg hn-n" role="radiogroup" aria-label="Number of vectors">
+              <button data-n="300" role="radio">300</button>
+              <button data-n="800" role="radio" class="on">800</button>
+              <button data-n="2000" role="radio">2000</button>
+            </div>
+          </label>
+          <div class="row">
+            <button class="btn sm hn-rand">⚄ Random query</button>
+            <button class="btn sm hn-l0">Hide layer 0</button>
+          </div>
+          <div class="statgrid mono">
+            <div><span>distance calcs</span><b class="hn-dc">-</b></div>
+            <div><span>vs brute force</span><b class="hn-bf">-</b></div>
+            <div><span>recall@5</span><b class="hn-rec acid">-</b></div>
+            <div><span>layers</span><b class="hn-layers">-</b></div>
+          </div>
+          <div class="legend mono">
+            <span><i style="background:#16151d"></i>layer 0</span>
+            <span><i style="background:#2b59ff"></i>layer 1</span>
+            <span><i style="background:#e0a100"></i>layer 2+</span>
+            <span><i style="background:#ff4a2e"></i>search path</span>
+            <span><i style="background:#16151d"></i>query</span>
+          </div>
+        </div>
+        <div class="stage hn-stage">
+          <canvas class="hn-canvas"></canvas>
+          <span class="lbl l mono hn-hint">click to query</span>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<style>
+  .lab-head { margin-bottom: clamp(2.5rem, 6vw, 4rem); }
+  .exp { border: 1px solid var(--line-2); border-radius: 22px; background: rgba(255, 255, 255,.82); backdrop-filter: blur(16px); overflow: hidden; margin-bottom: 2rem; scroll-margin-top: 90px; }
+  .exp-bar { display: flex; align-items: center; gap: .8rem; padding: .8rem 1.2rem; border-bottom: 1px solid var(--line); font-size: .74rem; color: var(--mute); background: rgba(22, 21, 29,.015); }
+  .tag { white-space: nowrap; color: var(--paper); background: var(--yellow); padding: .1rem .45rem; border-radius: 4px; font-weight: 600; }
+  .sp { flex: 1; }
+  .live { display: inline-flex; align-items: center; gap: .4rem; color: var(--accent); }
+  .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: blink 1.4s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+
+  .exp-grid { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; }
+  .notes { padding: clamp(1.2rem, 2.5vw, 2rem); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 1rem; }
+  .notes h3 { font-family: var(--display); font-size: 1.9rem; font-stretch: 85%; letter-spacing: -.01em; line-height: 1; margin: 0; font-weight: 750; }
+  .notes h3 var { font-family: 'Times New Roman', serif; font-style: italic; font-weight: 400; font-stretch: normal; }
+  .notes h3 em { color: var(--accent); }
+  .notes p { margin: 0; color: var(--mute); font-size: .93rem; }
+  .notes b { color: var(--paper); font-weight: 500; }
+  .ctl { display: flex; flex-direction: column; gap: .45rem; font-size: .8rem; color: var(--mute); }
+  .ctl b { color: var(--accent); }
+  .row { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .btn.sm { padding: .5rem .85rem; font-size: .8rem; }
+  .acid { color: var(--accent) !important; }
+
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 4px; background: var(--line-2); outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(255, 74, 46,.2); cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--accent); cursor: pointer; }
+  input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px rgba(255, 74, 46,.45); }
+
+  .seg { display: flex; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; }
+  .seg button { flex: 1; padding: .5rem .4rem; background: transparent; border: 0; border-right: 1px solid var(--line-2); font-family: var(--mono); font-size: .72rem; color: var(--mute); transition: background .2s, color .2s; }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--accent); color: var(--paper); }
+
+  .statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .statgrid div { background: var(--ink); padding: .55rem .7rem; display: flex; flex-direction: column; gap: .1rem; }
+  .statgrid span { font-size: .62rem; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
+  .statgrid b { font-size: .95rem; color: var(--paper); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  .palette { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; }
+  :global(.palette span) { width: 22px; height: 22px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(22, 21, 29,.12); transition: background .3s; }
+  .km-cubebox { display: flex; align-items: center; gap: 1rem; width: 100%; padding: .6rem .9rem; border: 1px solid var(--line); border-radius: 12px; background: rgba(251, 251, 249,.55); }
+  .km-cube { width: 150px; flex: none; height: auto; }
+  .cap { margin: 0; font-size: .68rem; color: var(--dim) !important; text-align: left; }
+
+  .stage { position: relative; min-height: 420px; display: flex; align-items: center; justify-content: center; background:
+    radial-gradient(circle at 50% 50%, rgba(43, 89, 255,.07), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 39px, rgba(22, 21, 29,.025) 39px 40px),
+    repeating-linear-gradient(90deg, transparent 0 39px, rgba(22, 21, 29,.025) 39px 40px); }
+  .lbl { position: absolute; top: 1rem; font-size: .68rem; padding: .3rem .55rem; border-radius: 6px; background: rgba(251, 251, 249,.75); color: var(--mute); backdrop-filter: blur(6px); pointer-events: none; }
+  .lbl.l { left: 1rem; } .lbl.r { right: 1rem; color: var(--accent); }
+
+  /* k-means stage */
+  .km-stage { flex-direction: column; justify-content: center; gap: 1rem; padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem) 2.4rem; }
+  .km-frame { position: relative; width: 100%; cursor: ew-resize; touch-action: pan-y; user-select: none; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 50px rgba(22, 21, 29,.14); }
+  .km-frame canvas { width: 100%; height: auto; }
+  .km-q { position: absolute; inset: 0; clip-path: inset(0 0 0 50%); }
+  .km-handle { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); transform: translateX(-1px); box-shadow: 0 0 14px var(--accent); pointer-events: none; }
+  .km-handle span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--paper); font-weight: 700; }
+  .privacy { position: absolute; bottom: .8rem; left: 0; right: 0; text-align: center; font-size: .66rem !important; color: var(--dim); margin: 0; }
+
+  /* connect four */
+  .c4-stage { flex-direction: column; gap: .8rem; padding: 1.5rem 1rem; }
+  .c4-status { font-size: .85rem; color: var(--paper); display: flex; align-items: center; gap: .5rem; min-height: 1.6em; }
+  :global(.disc) { display: inline-block; width: 14px; height: 14px; border-radius: 50%; }
+  :global(.disc.you) { background: var(--accent); }
+  :global(.disc.ai) { background: var(--yellow); box-shadow: inset 0 0 0 1px rgba(22, 21, 29,.15); }
+  .c4-q, .c4-board { width: min(100%, 470px); display: grid; grid-template-columns: repeat(7, 1fr); }
+  .c4-q { gap: 6px; padding: 0 10px; height: 64px; align-items: end; }
+  :global(.c4-q .qb) { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+  :global(.c4-q .qb i) { width: 60%; border-radius: 3px 3px 0 0; background: var(--line-2); transition: height .5s var(--ease), background .5s; }
+  :global(.c4-q .qb small) { position: absolute; top: -2px; font-family: var(--mono); font-size: .58rem; color: var(--dim); }
+  .c4-board { gap: 6px; padding: 10px; background: linear-gradient(160deg, #3d6bff, var(--blue) 45%, #1d43d6); border-radius: 18px; box-shadow: 0 18px 40px rgba(43, 89, 255,.28), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.18); }
+  :global(.c4-board .cell) { aspect-ratio: 1; border-radius: 50%; background: #fbfbf9; box-shadow: inset 0 3px 6px rgba(13, 30, 110,.45), 0 1px 0 rgba(255,255,255,.3); position: relative; border: 0; padding: 0; }
+  :global(.c4-board .cell::after) { content: ''; position: absolute; inset: 7%; border-radius: 50%; transform: translateY(-40%) scale(.9); opacity: 0; transition: transform .22s cubic-bezier(.22,1,.36,1), opacity .12s; }
+  :global(.c4-board .cell.p1::after) { background: radial-gradient(circle at 35% 30%, #ffb3a3, var(--accent) 55%, #c22a12); transform: none; opacity: 1; }
+  :global(.c4-board .cell.p2::after) { background: radial-gradient(circle at 35% 30%, #fff3c4, var(--yellow) 55%, #d39a00); transform: none; opacity: 1; }
+  :global(.c4-board .cell.drop::after) { animation: drop .45s cubic-bezier(.5,0,.75,0) both, bounce .25s .45s ease-out; }
+  :global(.c4-board .cell.ghost::after) { background: var(--accent); opacity: .22; transform: scale(1); }
+  :global(.c4-board .cell.win) { animation: winp .8s ease-in-out infinite alternate; }
+  @keyframes drop { from { transform: translateY(var(--fall, -400%)) scale(1); } to { transform: translateY(0) scale(1); } }
+  @keyframes bounce { 50% { transform: translateY(-10%) scale(1); } 100% { transform: translateY(0) scale(1); } }
+  @keyframes winp { to { box-shadow: 0 0 0 3px #fff, 0 0 18px #fff; } }
+  .score { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; border: 1px solid var(--line); border-radius: 10px; padding: .5rem; }
+  .score span { display: block; font-size: .62rem; color: var(--dim); text-transform: uppercase; }
+  .score b { font-size: 1.4rem; }
+  .score div:first-child b { color: var(--accent); }
+  .score div:last-child b { color: #c28f00; }
+  .src { font-size: .75rem; color: var(--mute); text-decoration: none; }
+  .src:hover { color: var(--accent); }
+
+  /* hnsw */
+  .hn-stage { padding: 0; cursor: crosshair; }
+  .hn-canvas { width: 100%; height: 100%; min-height: 460px; }
+  .legend { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .68rem; color: var(--mute); }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .35rem; }
+
+  @media (max-width: 900px) {
+    .exp-grid { grid-template-columns: 1fr; }
+    .notes { border-right: 0; border-bottom: 1px solid var(--line); }
+    .stage { min-height: 320px; }
+    .hn-canvas { min-height: 360px; }
+    .km-cube { width: 110px; }
+  }
+</style>
+
+<script>
+  import { KMeans, paintScene, hex } from '../scripts/kmeans';
+  import * as C4 from '../scripts/c4';
+  import { HNSW, makeEmbeddings, seeded, type Trace } from '../scripts/hnsw';
+
+  const toast = (m: string) => dispatchEvent(new CustomEvent('toast', { detail: m }));
+
+  /* ============================ K-MEANS ============================ */
+  {
+    const root = document.getElementById('lab-kmeans')!;
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)! as T;
+    const W = 640, H = 400;
+    const orig = q<HTMLCanvasElement>('.km-orig'), quant = q<HTMLCanvasElement>('.km-q');
+    [orig, quant].forEach((c) => { c.width = W; c.height = H; });
+    const octx = orig.getContext('2d', { willReadFrequently: true })!, qctx = quant.getContext('2d')!;
+    const cube = q<HTMLCanvasElement>('.km-cube'), cctx = cube.getContext('2d')!;
+    const kIn = q<HTMLInputElement>('.km-k');
+    let src: ImageData, out: ImageData, km: KMeans, timer = 0, angle = 0.6;
+
+    function load() {
+      src = octx.getImageData(0, 0, W, H);
+      out = qctx.createImageData(W, H);
+      run();
+    }
+    function run() {
+      cancelAnimationFrame(timer);
+      const k = +kIn.value;
+      km = new KMeans(k, (Math.random() * 1e6) | 0);
+      km.setPixels(src.data, 4000);
+      km.init();
+      let last = 0;
+      const tick = (t: number) => {
+        if (t - last > 110) {
+          last = t;
+          const moved = km.step();
+          render();
+          if (moved < 0.5 || km.iter > 40) { render(true); return; }
+        }
+        timer = requestAnimationFrame(tick);
+      };
+      render();
+      timer = requestAnimationFrame(tick);
+    }
+    function render(done = false) {
+      km.quantize(src, out);
+      qctx.putImageData(out, 0, 0);
+      const k = km.k, bpp = Math.ceil(Math.log2(k));
+      q('.km-kv').textContent = String(k);
+      q('.km-lbl').textContent = `k = ${k}${done ? ' ✓' : ''}`;
+      q('.km-it').textContent = String(km.iter) + (done ? ' · converged' : '');
+      q('.km-mse').textContent = km.inertia.toFixed(1);
+      q('.km-bpp').textContent = `24 → ${bpp}`;
+      q('.km-save').textContent = `−${((1 - bpp / 24) * 100).toFixed(1)}%`;
+      q('.km-pal').innerHTML = km.centroids.map((c) => `<span style="background:${hex(c)}" title="${hex(c)}"></span>`).join('');
+    }
+    // rotating RGB cube
+    function drawCube() {
+      const w = cube.width, h = cube.height, s = 0.33 * h;
+      cctx.clearRect(0, 0, w, h);
+      angle += 0.006;
+      const ca = Math.cos(angle), sa = Math.sin(angle), tilt = 0.45, ct = Math.cos(tilt), st = Math.sin(tilt);
+      const proj = (r: number, g: number, b: number) => {
+        let x = r / 255 - 0.5, y = g / 255 - 0.5, z = b / 255 - 0.5;
+        [x, z] = [x * ca - z * sa, x * sa + z * ca];
+        [y, z] = [y * ct - z * st, y * st + z * ct];
+        const p = 2.4 / (2.4 + z);
+        return [w / 2 + x * s * 2 * p, h / 2 - y * s * 2 * p, z] as const;
+      };
+      cctx.strokeStyle = 'rgba(22, 21, 29,.12)';
+      const corners = [0, 255];
+      for (const a of corners) for (const b of corners) {
+        const e = [[[0, a, b], [255, a, b]], [[a, 0, b], [a, 255, b]], [[a, b, 0], [a, b, 255]]];
+        for (const [p1, p2] of e) { const A = proj(p1[0], p1[1], p1[2]), B = proj(p2[0], p2[1], p2[2]); cctx.beginPath(); cctx.moveTo(A[0], A[1]); cctx.lineTo(B[0], B[1]); cctx.stroke(); }
+      }
+      if (km) {
+        const S = km.samples, C = km.centroids;
+        for (let i = 0; i < S.length; i += 3) {
+          const c = C[km.assign[i]], P = proj(S[i][0], S[i][1], S[i][2]);
+          cctx.fillStyle = hex(c); cctx.fillRect(P[0] - 1, P[1] - 1, 2.4, 2.4);
+        }
+        cctx.lineWidth = 2;
+        for (const c of C) {
+          const P = proj(c[0], c[1], c[2]);
+          cctx.strokeStyle = '#16151d'; cctx.beginPath();
+          cctx.moveTo(P[0] - 4, P[1] - 4); cctx.lineTo(P[0] + 4, P[1] + 4); cctx.moveTo(P[0] + 4, P[1] - 4); cctx.lineTo(P[0] - 4, P[1] + 4); cctx.stroke();
+        }
+        cctx.lineWidth = 1;
+      }
+      if (cubeVisible) requestAnimationFrame(drawCube);
+    }
+    let cubeVisible = false;
+    new IntersectionObserver(([e]) => { const was = cubeVisible; cubeVisible = e.isIntersecting; if (cubeVisible && !was) requestAnimationFrame(drawCube); }).observe(cube);
+
+    // comparison slider
+    const stage = q('.km-frame'), handle = q('.km-handle');
+    const setSplit = (clientX: number) => {
+      const r = orig.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+      quant.style.clipPath = `inset(0 0 0 ${p * 100}%)`;
+      handle.style.left = `${p * 100}%`;
+    };
+    let dragging = false;
+    stage.addEventListener('pointerdown', (e) => { dragging = true; setSplit(e.clientX); });
+    addEventListener('pointerup', () => (dragging = false));
+    stage.addEventListener('pointermove', (e) => { if (dragging || e.pointerType === 'mouse') setSplit(e.clientX); });
+    const centerHandle = () => { const r = orig.getBoundingClientRect(); setSplit(r.left + r.width / 2); };
+    addEventListener('resize', centerHandle);
+
+    kIn.addEventListener('input', () => { q('.km-kv').textContent = kIn.value; });
+    kIn.addEventListener('change', run);
+    q('.km-run').addEventListener('click', run);
+    q<HTMLInputElement>('.km-file').addEventListener('change', (e) => {
+      const f = (e.target as HTMLInputElement).files?.[0];
+      if (!f) return;
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.max(W / img.width, H / img.height);
+        octx.drawImage(img, (W - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s);
+        URL.revokeObjectURL(img.src);
+        load();
+        toast('Image loaded locally. Clustering its colours now.');
+      };
+      img.src = URL.createObjectURL(f);
+    });
+
+    paintScene(octx, W, H);
+    // only start the clustering once the panel is near the viewport
+    const lazy = new IntersectionObserver(([e]) => { if (e.isIntersecting) { lazy.disconnect(); load(); requestAnimationFrame(centerHandle); } }, { rootMargin: '300px' });
+    lazy.observe(root);
+  }
+
+  /* ============================ CONNECT FOUR ============================ */
+  {
+    const root = document.getElementById('lab-c4')!;
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const boardEl = q('.c4-board'), qEl = q('.c4-q'), status = q('.c4-status');
+    let board = C4.empty(), depth = 5, agentFirst = false, busy = false, over = false;
+    const score = { you: 0, ai: 0, draw: 0 };
+
+    const cells: HTMLButtonElement[] = [];
+    for (let i = 0; i < C4.ROWS * C4.COLS; i++) {
+      const b = document.createElement('button');
+      b.className = 'cell';
+      b.setAttribute('aria-label', `column ${(i % C4.COLS) + 1}`);
+      b.dataset.c = String(i % C4.COLS);
+      cells.push(b); boardEl.appendChild(b);
+    }
+    for (let c = 0; c < C4.COLS; c++) qEl.insertAdjacentHTML('beforeend', `<div class="qb"><small></small><i style="height:4px"></i></div>`);
+    const bars = [...qEl.querySelectorAll<HTMLElement>('.qb')];
+
+    const setStatus = (html: string) => (status.innerHTML = html);
+    function paint(last = -1) {
+      board.forEach((v, i) => {
+        cells[i].classList.toggle('p1', v === 1);
+        cells[i].classList.toggle('p2', v === 2);
+        if (i === last) {
+          cells[i].style.setProperty('--fall', `-${(Math.floor(i / C4.COLS) + 1) * 115}%`);
+          cells[i].classList.remove('drop'); void cells[i].offsetWidth; cells[i].classList.add('drop');
+        }
+      });
+    }
+    function showQ(scores: (number | null)[]) {
+      scores.forEach((s, c) => {
+        const i = bars[c].querySelector('i')!, sm = bars[c].querySelector('small')!;
+        if (s === null) { i.style.height = '0'; sm.textContent = ''; return; }
+        let label: string, h: number, col: string;
+        if (s >= C4.WIN_SCORE / 2) { label = 'WIN'; h = 100; col = '#ff4a2e'; }
+        else if (s <= -C4.WIN_SCORE / 2) { label = 'LOSS'; h = 8; col = '#2b59ff'; }
+        else { const t = Math.max(0, Math.min(1, 0.5 + s / 80)); h = 12 + t * 70; label = (s > 0 ? '+' : '') + Math.round(s); col = t > 0.55 ? 'rgba(255, 74, 46,.75)' : t < 0.45 ? 'rgba(43, 89, 255,.75)' : 'rgba(22, 21, 29,.35)'; }
+        i.style.height = `${h}%`; i.style.background = col; sm.textContent = label;
+      });
+    }
+    function end(): boolean {
+      for (const p of [1, 2] as const) {
+        const w = C4.winLine(board, p);
+        if (w) {
+          w.forEach((i) => cells[i].classList.add('win'));
+          over = true;
+          if (p === 1) { score.you++; setStatus('You won. The baseline has been beaten 🏔'); toast('GG! You beat the minimax baseline.'); }
+          else { score.ai++; setStatus('<i class="disc ai"></i> The agent wins. Try again?'); }
+          sync(); return true;
+        }
+      }
+      if (C4.full(board)) { over = true; score.draw++; setStatus('Draw. Perfectly balanced.'); sync(); return true; }
+      return false;
+    }
+    const sync = () => { q('.c4-you').textContent = String(score.you); q('.c4-ai').textContent = String(score.ai); q('.c4-draw').textContent = String(score.draw); };
+
+    function agentMove() {
+      busy = true;
+      setStatus('<i class="disc ai"></i> agent is thinking…');
+      setTimeout(() => {
+        const noise = depth <= 2 ? 30 : 0;
+        const d = C4.decide(board, 2, depth, noise);
+        showQ(d.scores);
+        q('.c4-nodes').textContent = d.nodes.toLocaleString('en');
+        q('.c4-ms').textContent = `${d.ms.toFixed(0)} ms`;
+        const r = C4.play(board, d.col, 2);
+        paint(r * C4.COLS + d.col);
+        busy = false;
+        if (!end()) setStatus('Your move. You\'re <i class="disc you"></i>');
+      }, 380);
+    }
+    function human(c: number) {
+      if (busy || over) return;
+      const r = C4.play(board, c, 1);
+      if (r < 0) return;
+      clearGhost();
+      paint(r * C4.COLS + c);
+      if (!end()) agentMove();
+    }
+    function reset() {
+      board = C4.empty(); over = false; busy = false;
+      cells.forEach((c) => c.classList.remove('win', 'p1', 'p2', 'drop', 'ghost'));
+      showQ(new Array(7).fill(null));
+      if (agentFirst) agentMove(); else setStatus('Your move. You\'re <i class="disc you"></i>');
+    }
+    const clearGhost = () => cells.forEach((c) => c.classList.remove('ghost'));
+    boardEl.addEventListener('click', (e) => { const c = (e.target as HTMLElement).closest<HTMLElement>('.cell'); if (c) human(+c.dataset.c!); });
+    boardEl.addEventListener('pointerover', (e) => {
+      const c = (e.target as HTMLElement).closest<HTMLElement>('.cell');
+      clearGhost();
+      if (!c || busy || over) return;
+      const r = C4.dropRow(board, +c.dataset.c!);
+      if (r >= 0) cells[r * C4.COLS + +c.dataset.c!].classList.add('ghost');
+    });
+    boardEl.addEventListener('pointerleave', clearGhost);
+    root.querySelectorAll<HTMLButtonElement>('.c4-depth button').forEach((b) => b.addEventListener('click', () => {
+      root.querySelectorAll('.c4-depth button').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-checked', 'false'); });
+      b.classList.add('on'); b.setAttribute('aria-checked', 'true'); depth = +b.dataset.d!;
+    }));
+    q('.c4-new').addEventListener('click', reset);
+    q('.c4-swap').addEventListener('click', () => { agentFirst = !agentFirst; q('.c4-swap').textContent = agentFirst ? 'You move first' : 'Agent moves first'; reset(); });
+    reset();
+  }
+
+  /* ============================ HNSW ============================ */
+  {
+    const root = document.getElementById('lab-hnsw')!;
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const canvas = q('.hn-canvas') as unknown as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d')!;
+    const efIn = q('.hn-ef') as HTMLInputElement;
+    let idx: HNSW, N = 800, W = 0, H = 0, dpr = 1, showL0 = true;
+    let trace: Trace | null = null, query: { x: number; y: number } | null = null, prog = 0, anim = 0, auto = true, autoT = 0;
+    const K = 5;
+
+    function build() {
+      const rand = seeded(N * 7 + 1);
+      idx = new HNSW(6, 40, rand);
+      makeEmbeddings(N, rand).forEach((p) => idx.insert(p));
+      const per: number[] = [];
+      idx.level.forEach((l) => { for (let i = 0; i <= l; i++) per[i] = (per[i] || 0) + 1; });
+      q('.hn-layers').textContent = per.map((n, i) => `L${i}:${n}`).reverse().join(' ');
+      trace = null; query = null;
+      q('.hn-dc').textContent = q('.hn-bf').textContent = q('.hn-rec').textContent = '-';
+      draw();
+    }
+    function resize() {
+      dpr = Math.min(2, devicePixelRatio || 1);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+    const sx = (x: number) => 20 + x * (W - 40), sy = (y: number) => 20 + y * (H - 40);
+
+    function draw() {
+      if (!idx || !W) return;
+      ctx.clearRect(0, 0, W, H);
+      const P = idx.pts;
+      // edges
+      const edge = (layer: number, style: string, lw: number) => {
+        ctx.strokeStyle = style; ctx.lineWidth = lw; ctx.beginPath();
+        idx.links.forEach((ls, i) => (ls[layer] || []).forEach((j) => { if (j > i || !(idx.links[j][layer] || []).includes(i)) { ctx.moveTo(sx(P[i].x), sy(P[i].y)); ctx.lineTo(sx(P[j].x), sy(P[j].y)); } }));
+        ctx.stroke();
+      };
+      if (showL0) edge(0, 'rgba(22, 21, 29,0.07)', 0.6);
+      edge(1, 'rgba(43, 89, 255,0.4)', 0.9);
+      for (let l = 2; l <= idx.maxLevel; l++) edge(l, 'rgba(224, 161, 0,0.75)', 1.3);
+      // nodes
+      P.forEach((p, i) => {
+        const l = idx.level[i];
+        ctx.fillStyle = l >= 2 ? '#e0a100' : l === 1 ? '#2b59ff' : 'rgba(22, 21, 29,.6)';
+        ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), l >= 2 ? 3.6 : l === 1 ? 2.6 : 1.5, 0, 7); ctx.fill();
+      });
+      ctx.fillStyle = '#16151d'; ctx.beginPath(); ctx.arc(sx(P[idx.entry].x), sy(P[idx.entry].y), 5, 0, 7); ctx.fill();
+      ctx.font = '10px "JetBrains Mono Variable", monospace'; ctx.fillStyle = '#16151d';
+      ctx.fillText('entry point', sx(P[idx.entry].x) + 8, sy(P[idx.entry].y) - 8);
+
+      if (!trace || !query) return;
+      const nh = trace.hops.length, nv = trace.visited0.length;
+      const hopsShown = Math.min(nh, Math.floor(prog));
+      const visShown = Math.max(0, Math.min(nv, Math.floor((prog - nh) * 6)));
+      // visited on layer 0
+      for (let i = 0; i < visShown; i++) {
+        const p = P[trace.visited0[i]];
+        ctx.strokeStyle = 'rgba(255, 74, 46,0.45)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), 4, 0, 7); ctx.stroke();
+      }
+      // hops
+      ctx.lineWidth = 2.2; ctx.shadowColor = '#ff4a2e'; ctx.shadowBlur = 12;
+      for (let i = 0; i < hopsShown; i++) {
+        const h = trace.hops[i], a = P[h.from], b = P[h.to];
+        ctx.strokeStyle = h.layer >= 2 ? '#e0a100' : '#ff4a2e';
+        ctx.beginPath(); ctx.moveTo(sx(a.x), sy(a.y)); ctx.lineTo(sx(b.x), sy(b.y)); ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+      // results
+      const done = visShown >= nv;
+      if (done) {
+        trace.result.forEach((r) => {
+          const p = P[r];
+          ctx.strokeStyle = 'rgba(255, 74, 46,.5)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(sx(query!.x), sy(query!.y)); ctx.lineTo(sx(p.x), sy(p.y)); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = '#ff4a2e'; ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), 5, 0, 7); ctx.fill();
+        });
+      }
+      // query marker
+      const qx = sx(query.x), qy = sy(query.y);
+      ctx.strokeStyle = '#16151d'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(qx, qy, 9, 0, 7); ctx.moveTo(qx - 15, qy); ctx.lineTo(qx + 15, qy); ctx.moveTo(qx, qy - 15); ctx.lineTo(qx, qy + 15); ctx.stroke();
+      ctx.fillStyle = '#16151d'; ctx.fillText('query', qx + 12, qy - 12);
+    }
+
+    function search(x: number, y: number) {
+      query = { x, y };
+      const ef = +efIn.value;
+      trace = idx.search(query, K, ef);
+      const truth = new Set(idx.bruteForce(query, K));
+      const hit = trace.result.filter((r) => truth.has(r)).length;
+      q('.hn-dc').textContent = String(trace.distCalcs);
+      q('.hn-bf').textContent = `${N} (${((trace.distCalcs / N) * 100).toFixed(0)}%)`;
+      q('.hn-rec').textContent = `${hit}/${K}`;
+      prog = 0;
+      cancelAnimationFrame(anim);
+      const total = trace.hops.length + trace.visited0.length / 6 + 1;
+      let last = 0;
+      const tick = (t: number) => {
+        const dt = last ? t - last : 16; last = t;
+        prog += prog < trace!.hops.length ? dt / 260 : dt / 30;
+        draw();
+        if (prog < total) anim = requestAnimationFrame(tick);
+      };
+      anim = requestAnimationFrame(tick);
+    }
+
+    canvas.addEventListener('click', (e) => {
+      const r = canvas.getBoundingClientRect();
+      const x = (e.clientX - r.left - 20) / (W - 40), y = (e.clientY - r.top - 20) / (H - 40);
+      if (x < 0 || x > 1 || y < 0 || y > 1) return;
+      auto = false; q('.hn-hint').style.opacity = '0';
+      search(x, y);
+    });
+    q('.hn-rand').addEventListener('click', () => { auto = false; search(Math.random(), Math.random()); });
+    q('.hn-l0').addEventListener('click', () => { showL0 = !showL0; q('.hn-l0').textContent = showL0 ? 'Hide layer 0' : 'Show layer 0'; draw(); });
+    efIn.addEventListener('input', () => { q('.hn-efv').textContent = efIn.value; if (query) search(query.x, query.y); });
+    root.querySelectorAll<HTMLButtonElement>('.hn-n button').forEach((b) => b.addEventListener('click', () => {
+      root.querySelectorAll('.hn-n button').forEach((x) => x.classList.remove('on'));
+      b.classList.add('on'); N = +b.dataset.n!; build();
+    }));
+    addEventListener('resize', resize);
+
+    let started = false;
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !started) { started = true; resize(); build(); }
+      clearInterval(autoT);
+      if (e.isIntersecting) autoT = window.setInterval(() => { if (auto) search(0.1 + Math.random() * 0.8, 0.1 + Math.random() * 0.8); }, 4200);
+      if (e.isIntersecting && auto) setTimeout(() => auto && search(0.5 + (Math.random() - .5) * .5, 0.5 + (Math.random() - .5) * .5), 600);
+    }, { threshold: 0.25 }).observe(root);
+  }
+</script>
