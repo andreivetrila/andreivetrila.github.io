@@ -1,5 +1,6 @@
 ---
 import { projects } from '../data/site';
+import { pulseZones, pulseBoosts } from '../data/pulse';
 
 // deterministic PRNG so the illustrations are identical on every build
 function rng(seed: number) {
@@ -79,16 +80,61 @@ function artKmeans() {
   return out;
 }
 
-const art: Record<string, string> = { 'study-assistant': artSearch(), 'connect-four': artC4(), ftc: artFtc(), kmeans: artKmeans() };
+// PULSE: the real zones as isometric columns at their +30 min forecast, and the two XP boosts
+function artPulse() {
+  const iso = (x: number, n: number, h = 0) => [200 + (x - n) * 0.24, 182 - (x + n) * 0.12 - h] as const;
+  const ramp = (v: number) => (v >= 0.85 ? '#ff4a2e' : v >= 0.6 ? '#ff8a70' : v >= 0.35 ? '#ffc0b0' : '#ffe6df');
+  let out = '';
+  const plate = [[-345, -245], [345, -245], [345, 235], [-345, 235]].map(([x, n]) => iso(x, n).join(',')).join(' ');
+  out += `<polygon points="${plate}" fill="#fff" stroke="rgba(22, 21, 29,.14)"/>`;
+  const cen = (z: (typeof pulseZones)[number]) => z.poly.reduce((a, p) => [a[0] + p[0] / z.poly.length, a[1] + p[1] / z.poly.length], [0, 0]);
+  // far to near, so nearer columns cover farther ones
+  const zs = [...pulseZones].sort((a, b) => (cen(b)[0] + cen(b)[1]) - (cen(a)[0] + cen(a)[1]));
+  for (const z of zs) {
+    const v = z.f[5][1], h = 10 + v * 70;
+    const base = z.poly.map(([x, n]) => iso(x, n));
+    const top = z.poly.map(([x, n]) => iso(x, n, h));
+    z.poly.forEach((_, i) => {
+      const j = (i + 1) % z.poly.length;
+      out += `<polygon points="${[base[i], base[j], top[j], top[i]].map((p) => p.join(',')).join(' ')}" fill="${ramp(v)}" stroke="rgba(22, 21, 29,.18)" stroke-width=".5" opacity=".9"/>`;
+    });
+    out += `<polygon points="${top.map((p) => p.join(',')).join(' ')}" fill="${ramp(v)}" stroke="rgba(22, 21, 29,.3)" stroke-width=".6"/>`;
+  }
+  for (const b of pulseBoosts) {
+    const s = pulseZones.find((z) => z.id === b.from)!, t = pulseZones.find((z) => z.id === b.to)!;
+    const [sx, sy] = iso(cen(s)[0], cen(s)[1], 10 + s.f[5][1] * 70), [tx, ty] = iso(cen(t)[0], cen(t)[1], 10 + t.f[5][1] * 70);
+    out += `<path class="pulse-path" d="M${sx} ${sy} Q ${(sx + tx) / 2} ${Math.min(sy, ty) - 60} ${tx} ${ty}" fill="none" stroke="#2b59ff" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+    out += `<circle cx="${tx}" cy="${ty}" r="3.5" fill="#2b59ff"/>`;
+  }
+  return out;
+}
+
+// DS2: traffic forecast error vs "no change" at 1, 3 and 6 hours (WRITEUP.md)
+function artDs2() {
+  const rows = [[1, 6.5, 9.0], [3, 9.0, 18.6], [6, 8.8, 29.8]];
+  const x = (v: number) => 90 + v * 9;
+  let out = `<line x1="${x(0)}" y1="60" x2="${x(0)}" y2="270" stroke="rgba(22, 21, 29,.2)"/>`;
+  for (let v = 10; v <= 30; v += 10) out += `<line x1="${x(v)}" y1="60" x2="${x(v)}" y2="270" stroke="rgba(22, 21, 29,.06)"/>`;
+  rows.forEach(([h, m, b], i) => {
+    const y = 95 + i * 70;
+    out += `<text x="${x(0) - 14}" y="${y + 4}" text-anchor="end" font-family="monospace" font-size="12" fill="#4d4a56">${h} h</text>`;
+    out += `<line x1="${x(m)}" y1="${y}" x2="${x(b)}" y2="${y}" stroke="rgba(22, 21, 29,.25)" stroke-width="2"/>`;
+    out += `<circle cx="${x(b)}" cy="${y}" r="7" fill="#fff" stroke="#e0a100" stroke-width="2.5"/>`;
+    out += `<circle cx="${x(m)}" cy="${y}" r="7" fill="#ff4a2e" stroke="#fff" stroke-width="2"/>`;
+  });
+  return out;
+}
+
+const art: Record<string, string> = { 'study-assistant': artSearch(), 'connect-four': artC4(), ftc: artFtc(), kmeans: artKmeans(), pulse: artPulse(), ds2: artDs2() };
 ---
 <section id="work" class="work" data-latent>
   <div class="hwrap">
     <div class="htrack">
       <div class="panel intro">
-        <h2 class="h-section huge" data-split>Four projects</h2>
+        <h2 class="h-section huge" data-split>Six projects</h2>
         <p class="lede">
-          Search, reinforcement learning, robotics and clustering. Three of them have a live demo in the Lab
-          further down.
+          Search, reinforcement learning, robotics, clustering, crowd forecasting and city data. Five of them
+          have a demo or their measured results in the Lab further down.
         </p>
         <div class="hint mono"><span>scroll</span><i></i></div>
       </div>
@@ -108,7 +154,7 @@ const art: Record<string, string> = { 'study-assistant': artSearch(), 'connect-f
                 </ul>
                 <div class="chips">{p.stack.map((s) => <span class="chip">{s}</span>)}</div>
                 <div class="links">
-                  {p.demo && <a class="btn primary" href={p.demo} data-cursor="Play">Try it live <span class="arr">↘</span></a>}
+                  {p.demo && <a class="btn primary" href={p.demo} data-cursor="Play">{p.demoLabel ?? 'Try it live'}</a>}
                   {p.repo && <a class="btn" href={p.repo} target="_blank" rel="noopener">Source <span class="arr">↗</span></a>}
                 </div>
               </div>
@@ -302,8 +348,8 @@ const art: Record<string, string> = { 'study-assistant': artSearch(), 'connect-f
   // spotlight + 3D tilt
   document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((card) => {
     const inner = card.querySelector<HTMLElement>('.card-in')!;
-    const rx = gsap.quickTo(card, 'rotateX', { duration: 0.6, ease: 'power3.out' });
-    const ry = gsap.quickTo(card, 'rotateY', { duration: 0.6, ease: 'power3.out' });
+    const rx = gsap.quickTo(card, 'rotationX', { duration: 0.6, ease: 'power3.out' });
+    const ry = gsap.quickTo(card, 'rotationY', { duration: 0.6, ease: 'power3.out' });
     card.addEventListener('pointermove', (e) => {
       const r = inner.getBoundingClientRect();
       const x = e.clientX - r.left, y = e.clientY - r.top;

@@ -21,6 +21,8 @@ export type Project = {
   points: string[];
   repo?: string;
   demo?: string;
+  /** button text for the Lab link when the Lab shows results, not a runnable demo */
+  demoLabel?: string;
   metric?: { value: string; label: string };
 };
 
@@ -88,9 +90,46 @@ export const projects: Project[] = [
       'Image file sizes reduced by about 70%.',
       'Photo-mosaic generator that picks tiles by colour distance.',
     ],
-    repo: 'https://github.com/WiseAndrei4',
+    repo: 'https://github.com/WiseAndrei4/Clustering-Image-Compression',
     demo: '#lab-kmeans',
     metric: { value: '−70%', label: 'image file size' },
+  },
+  {
+    id: 'pulse',
+    index: '05',
+    title: 'PULSE: Festival App & Crowd Forecast',
+    kicker: 'HACKSTAGE 2026 · team of four',
+    stack: ['TypeScript', 'NestJS', 'React', 'Python', 'Chronos-3', 'Socket.IO'],
+    blurb:
+      "A festival companion built for HACKSTAGE 2026: a fan app, an API and a console for the organizers. My part was the console, the real-time gateway, the crowd simulator, the AI features and the crowd forecast.",
+    points: [
+      'Crowd forecast: Chronos-3 mini, on CPU, predicts where walking phones go in the next 30 minutes. Only the 7.8% of phones walking between zones go to the model.',
+      'Positions travel as Apache Arrow instead of JSON: the answer is 14 times smaller.',
+      'A zone forecast past 85% becomes an XP boost suggestion elsewhere, for the organizers to launch.',
+      'Measured against "nothing changes" and a straight-line baseline, which beats it on simulated walkers.',
+    ],
+    demo: '#lab-pulse',
+    demoLabel: 'See the forecast',
+    metric: { value: '14×', label: 'smaller forecast answers with Arrow than with JSON' },
+  },
+  {
+    id: 'ds2',
+    index: '06',
+    title: 'DS2 Insight Agent',
+    kicker: 'Data Science · DS2 hackathon',
+    stack: ['Python', 'pandas', 'XGBoost', 'scikit-learn', 'FastAPI'],
+    blurb:
+      'An agent that reads city data from two DS2 pilots, Cluj-Napoca and Murska Sobota: it cleans and checks the feeds, forecasts them and explains them in plain words, with no external AI service.',
+    points: [
+      'Recognises 10 raw feeds by their columns, gives the fields plain names and scores data quality from 0 to 100.',
+      'XGBoost forecasts, one per feed and horizon, always shown next to the "no change" baseline.',
+      'Traffic 6 hours ahead: 70% lower error than "no change", from a year of hourly counts.',
+      'Planning suggestions: bike stations, bus and bike lanes, mobility hubs.',
+    ],
+    repo: 'https://github.com/WiseAndrei4/DS2Hackathon',
+    demo: '#lab-ds2',
+    demoLabel: 'See the results',
+    metric: { value: '−70%', label: 'traffic forecast error vs "no change", 6 h ahead' },
   },
 ];
 

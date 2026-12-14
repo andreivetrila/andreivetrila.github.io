@@ -345,7 +345,8 @@ export function createLatent(o: Opts): Latent | null {
   let morph = 0, mouseOn = false, mouseStr = 0, burst = 0;
   const mouse = { x: 0, y: 0 };
   let introFrom = -1, introDur = 2.6;
-  const clock = new THREE.Clock();
+  const t0 = performance.now();
+  const clock = { getElapsedTime: () => (performance.now() - t0) / 1000 }; // THREE.Clock is deprecated in r18x
 
   function morphTarget() {
     const vh = innerHeight;

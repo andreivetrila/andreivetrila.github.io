@@ -1,12 +1,15 @@
 ---
+import { pulseZones, pulseEval, pulseRun } from '../data/pulse';
+import { ds2Feeds, ds2Notes } from '../data/ds2';
+const pct = (v: number) => `${Math.round(v * 100)}%`;
 ---
 <section id="lab" class="lab" data-latent>
   <div class="wrap">
     <div class="lab-head">
-      <h2 class="h-section" data-split>Three demos you can run</h2>
+      <h2 class="h-section" data-split>Demos and results</h2>
       <p class="lede" data-reveal>
-        Small in-browser versions of the ideas behind my projects. They run on your machine,
-        with no server and no ML libraries.
+        Small in-browser versions of the ideas behind my projects, and the measured results of two of them.
+        Everything runs on your machine, with no server and no ML libraries.
       </p>
     </div>
 
@@ -141,6 +144,113 @@
         </div>
       </div>
     </article>
+
+    <!-- ===================== EXP 04 · PULSE CROWD FORECAST ===================== -->
+    <article class="exp" id="lab-pulse" data-reveal>
+      <header class="exp-bar mono"><span class="tag">EXP-04</span> pulse · crowd forecast <span class="sp"></span><span class="rec">recorded run · {pulseRun.model}</span></header>
+      <div class="exp-grid pf-grid">
+        <div class="notes">
+          <h3>Where a festival crowd goes in the next 30 minutes.</h3>
+          <p>
+            From <b>PULSE</b>, built by a team of four for HACKSTAGE 2026. A simulated crowd of 25,000 phones at
+            00:45 on the demo night: the <b>1,941</b> walking between zones went to <b>Chronos-3 mini</b>, and every
+            zone was counted from their forecast paths. Move the time, <span data-touch="drag">drag</span> the map to
+            turn it, <span data-touch="tap">click</span> a zone to follow it.
+          </p>
+          <label class="ctl">
+            <span class="mono">time <b>+<span class="pf-tv">0</span> min</b></span>
+            <input type="range" class="pf-t" min="0" max="30" step="1" value="0" aria-label="Minutes ahead" />
+          </label>
+          <div class="row"><button type="button" class="btn sm pf-play">▶ Play 30 minutes</button></div>
+          <div class="pf-card" aria-live="polite">
+            <div class="pf-name"><b class="pf-zn">Bar 1</b><span class="mono pf-zc">bar · 800 people</span></div>
+            <div class="pf-read mono"><span class="pf-now">61% now</span><span class="pf-fut"></span></div>
+            <svg class="pf-spark" aria-hidden="true"></svg>
+            <p class="pf-why"></p>
+          </div>
+          <div class="statgrid mono">
+            <div><span>walking phones</span><b>1,941</b></div>
+            <div><span>model time</span><b>{pulseRun.modelSeconds} s on CPU</b></div>
+            <div><span>sent · received</span><b>0.99 · 1.5 MB</b></div>
+            <div><span>boosts suggested</span><b>2</b></div>
+          </div>
+        </div>
+        <div class="stage pf-stage">
+          <canvas class="pf-canvas" aria-label="3D map of the festival's 22 zones. Column height and colour show how full each zone is forecast to be."></canvas>
+          <div class="pf-labels" aria-hidden="true"></div>
+          <span class="lbl l mono">00:45 · demo night</span>
+          <div class="pf-legend mono" aria-hidden="true">
+            <span class="pf-ramp">0%<i></i>full</span>
+            <span><i class="ring"></i>85%, boost threshold</span>
+            <span><i class="boost"></i>XP boost</span>
+            <span><i class="leave"></i>crowd leaving a set</span>
+          </div>
+          <p class="pf-nogl mono" hidden>WebGL is off, so the map can't be drawn. The table below lists every zone.</p>
+        </div>
+      </div>
+      <div class="pf-eval">
+        <div>
+          <h4>How far off was it?</h4>
+          <p>
+            Mean error in fullness points over the 22 zones, against what the simulated crowd then did. Chronos beats
+            "nothing changes" at 5, 10 and 30 minutes. A straight line beats Chronos from 15 minutes on: the simulated
+            walkers walk straight to where they go. Real tracks, with turns and stops, are the test it has not had yet.
+          </p>
+        </div>
+        <div class="ch pf-chart"></div>
+        <details class="tbl mono pf-tbl">
+          <summary>Table view</summary>
+          <div class="tbl-wrap">
+            <table>
+              <caption>Mean error, fullness points</caption>
+              <tr><th>minutes ahead</th>{pulseEval.minutes.map((m) => <th>+{m}</th>)}</tr>
+              {pulseEval.series.map((s) => <tr><td>{s.name}</td>{s.values.map((v) => <td>{v}</td>)}</tr>)}
+            </table>
+            <table>
+              <caption>Forecast fullness per zone (median, 10–90% band)</caption>
+              <tr><th>zone</th><th>capacity</th><th>now</th><th>+10</th><th>+20</th><th>+30</th></tr>
+              {pulseZones.map((z) => (
+                <tr><td>{z.name}</td><td>{z.cap.toLocaleString('en')}</td><td>{pct(z.now)}</td>{[1, 3, 5].map((i) => <td>{pct(z.f[i][1])} ({pct(z.f[i][0])}–{pct(z.f[i][2])})</td>)}</tr>
+              ))}
+            </table>
+          </div>
+        </details>
+      </div>
+    </article>
+
+    <!-- ===================== EXP 05 · DS2 FORECASTS VS NO CHANGE ===================== -->
+    <article class="exp" id="lab-ds2" data-reveal>
+      <header class="exp-bar mono"><span class="tag">EXP-05</span> ds2 insight agent · forecasts vs "no change" <span class="sp"></span><span class="rec">measured results</span></header>
+      <div class="exp-grid">
+        <div class="notes">
+          <h3>Does the model beat "nothing changes"?</h3>
+          <p>
+            From the <b>DS2 Insight Agent</b>, which reads city data from two pilots of the DS2 data space. Each
+            forecast is an <b>XGBoost</b> model per feed and horizon, trained on the older 80% of the history and scored
+            on the newest 20%. The app always shows its error next to "nothing changes", so a model that loses says so.
+          </p>
+          <div class="seg ds-city" role="radiogroup" aria-label="City">
+            <button type="button" role="radio" aria-checked="true" class="on" data-city="murska">Murska Sobota</button>
+            <button type="button" role="radio" aria-checked="false" data-city="cluj">Cluj-Napoca</button>
+          </div>
+          <p class="ds-note">{ds2Notes.murska}</p>
+          <a class="src mono" href="https://github.com/WiseAndrei4/DS2Hackathon" target="_blank" rel="noopener">→ The agent and its full write-up ↗</a>
+        </div>
+        <div class="stage ds-stage">
+          <div class="ds-legend mono" aria-hidden="true"><span><i class="m"></i>XGBoost model</span><span><i class="s"></i>No change</span><span class="mute">error: lower is better</span></div>
+          <div class="ch ds-chart"></div>
+          <details class="tbl mono">
+            <summary>Table view</summary>
+            <div class="tbl-wrap">
+              <table>
+                <tr><th>forecast</th><th>ahead</th><th>model</th><th>no change</th><th>unit</th><th>result</th></tr>
+                {ds2Feeds.flatMap((f) => f.rows.map((r) => <tr><td>{f.name}</td><td>{r.h}</td><td>{r.model}</td><td>{r.still}</td><td>{f.unit}</td><td>{r.verdict}</td></tr>))}
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -177,7 +287,7 @@
 
   .seg { display: flex; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; }
   .seg button { flex: 1; padding: .5rem .4rem; background: transparent; border: 0; border-right: 1px solid var(--line-2); font-family: var(--mono); font-size: .72rem; color: var(--mute); transition: background .2s, color .2s; }
-  @media (pointer: coarse) { .seg button { min-height: 44px; } .src { display: inline-block; padding-block: .8rem; } }
+  @media (pointer: coarse) { .seg button { min-height: 44px; } .src { display: inline-block; padding-block: .8rem; } .tbl summary { padding-block: .8rem; } }
   .seg button:last-child { border-right: 0; }
   .seg button.on { background: var(--accent); color: var(--paper); }
 
@@ -244,8 +354,84 @@
   .legend { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .68rem; color: var(--mute); }
   .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .35rem; }
 
+  /* pulse crowd forecast */
+  .rec { color: var(--mute); }
+  .pf-stage { min-height: 560px; padding: 0; overflow: hidden; }
+  .pf-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+  .pf-canvas:active { cursor: grabbing; }
+  .pf-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  :global(.pf-lab) { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: .66rem; padding: .18rem .42rem; border-radius: 5px; background: rgba(255, 255, 255,.88); color: var(--paper); box-shadow: 0 1px 0 rgba(22, 21, 29,.08), 0 0 0 1px rgba(22, 21, 29,.1); }
+  :global(.pf-lab.full) { box-shadow: 0 0 0 1.5px var(--accent); font-weight: 600; }
+  :global(.pf-lab.sel) { background: var(--paper); color: #fff; box-shadow: none; z-index: 2; }
+  :global(.pf-lab.pf-boost) { background: var(--blue); color: #fff; box-shadow: none; font-weight: 600; z-index: 3; }
+  :global(.pf-lab.pf-set) { background: transparent; box-shadow: none; color: var(--mute); }
+  .pf-legend { position: absolute; left: 1rem; bottom: .9rem; display: flex; flex-wrap: wrap; gap: .35rem .9rem; font-size: .66rem; color: var(--mute); pointer-events: none; padding: .35rem .55rem; border-radius: 6px; background: rgba(251, 251, 249,.8); backdrop-filter: blur(6px); }
+  .pf-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+  .pf-ramp i { width: 64px; height: 8px; border-radius: 2px; background: linear-gradient(90deg, #ffece6, #ff9f87 50%, #ff4a2e 85%, #b3240c); }
+  .pf-legend .ring { width: 12px; height: 9px; border: 1.5px dashed var(--accent); border-radius: 2px; }
+  .pf-legend .leave { width: 16px; height: 0; border-top: 1.5px dashed var(--paper); opacity: .7; }
+  .pf-legend .boost { width: 14px; height: 3px; border-radius: 2px; background: var(--blue); }
+  .pf-nogl { position: relative; margin: 0 2rem; text-align: center; font-size: .8rem; color: var(--mute); }
+  .pf-card { border: 1px solid var(--line); border-radius: 12px; padding: .7rem .85rem .4rem; background: rgba(251, 251, 249,.55); display: flex; flex-direction: column; gap: .3rem; }
+  .pf-name { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
+  .pf-name b { font-size: 1rem; font-weight: 650; }
+  .pf-zc { font-size: .66rem; color: var(--dim); }
+  .pf-read { display: flex; justify-content: space-between; gap: .6rem; font-size: .78rem; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .pf-read .pf-fut { color: var(--paper); font-weight: 600; }
+  .pf-why { margin: 0; font-size: .74rem !important; color: var(--mute); }
+  .pf-why:empty { display: none; }
+  .pf-spark { width: 100%; height: 96px; display: block; font-family: var(--mono); }
+
+  .pf-eval { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; border-top: 1px solid var(--line); }
+  .pf-eval > div:first-child { padding: clamp(1.2rem, 2.5vw, 2rem); border-right: 1px solid var(--line); }
+  .pf-eval h4 { margin: 0 0 .6rem; font-family: var(--display); font-size: 1.35rem; font-stretch: 90%; font-weight: 700; line-height: 1.05; }
+  .pf-eval p { margin: 0; color: var(--mute); font-size: .9rem; }
+  .pf-chart { padding: 1.4rem clamp(1rem, 2.5vw, 2rem) .6rem; }
+  .pf-tbl { grid-column: 1 / -1; border-top: 1px solid var(--line); padding: .7rem clamp(1.2rem, 2.5vw, 2rem); }
+
+  /* charts (SVG drawn by forecast-charts.ts) */
+  .ch { position: relative; min-width: 0; }
+  .ch :global(svg) { display: block; font-family: var(--mono); overflow: visible; }
+  .ch :global(.fh) { font-family: var(--sans); }
+  :global(.ch-tip) { position: absolute; left: 0; top: 0; z-index: 4; display: flex; flex-direction: column; gap: .2rem; padding: .5rem .65rem; border-radius: 8px; font-size: .7rem; color: var(--mute); background: #fff; box-shadow: 0 8px 24px rgba(22, 21, 29,.14), 0 0 0 1px rgba(22, 21, 29,.08); pointer-events: none; white-space: nowrap; }
+  :global(.ch-tip[hidden]), .pf-legend[hidden] { display: none; }
+  :global(.ch-tip > b) { color: var(--paper); font-weight: 600; }
+  :global(.ch-tip span b) { color: var(--paper); font-weight: 600; font-variant-numeric: tabular-nums; }
+  :global(.ch-tip i) { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: .4rem; background: var(--c); vertical-align: -1px; }
+  :global(.ch-tip i.h) { background: #fff; box-shadow: inset 0 0 0 2px var(--c); }
+
+  .tbl summary { cursor: pointer; font-size: .74rem; color: var(--mute); padding-block: .3rem; width: max-content; }
+  .tbl summary:hover { color: var(--accent); }
+  .tbl-wrap { overflow-x: auto; display: flex; flex-direction: column; gap: 1rem; padding-top: .6rem; }
+  .tbl table { border-collapse: collapse; font-size: .7rem; font-variant-numeric: tabular-nums; min-width: 100%; }
+  .tbl caption { text-align: left; color: var(--dim); padding-bottom: .3rem; }
+  .tbl th, .tbl td { text-align: left; padding: .28rem .7rem .28rem 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .tbl th { color: var(--dim); font-weight: 400; }
+
+  /* ds2 */
+  .ds-stage { flex-direction: column; align-items: stretch; justify-content: center; gap: .9rem; padding: 1.4rem clamp(1rem, 2.5vw, 2rem) 1rem; min-height: 0; }
+  .ds-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .68rem; color: var(--mute); }
+  .ds-legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .ds-legend i { width: 10px; height: 10px; border-radius: 50%; }
+  .ds-legend .m { background: #ff4a2e; }
+  .ds-legend .s { box-shadow: inset 0 0 0 2.5px #e0a100; }
+  .ds-legend .mute { color: var(--dim); }
+  .ds-note { font-size: .85rem !important; }
+  @media (max-width: 520px) { .pf-stage .lbl { display: none; } }
+  @media (max-width: 400px) { .statgrid b { font-size: .82rem; } }
+
   @media (max-width: 900px) {
+    .pf-stage { min-height: 440px; }
+    .pf-eval { grid-template-columns: 1fr; }
+    .pf-eval > div:first-child { border-right: 0; border-bottom: 1px solid var(--line); }
     .exp-grid { grid-template-columns: 1fr; }
+    /* phones: the map sits between the intro and its controls, so the slider and the board are on screen together */
+    .pf-grid { gap: 1rem; padding-bottom: 1.2rem; }
+    .pf-grid .notes { display: contents; }
+    .pf-grid .notes > * { margin-inline: clamp(1.2rem, 2.5vw, 2rem); }
+    .pf-grid .notes > h3 { margin-top: 1.4rem; }
+    .pf-grid .pf-stage { order: 1; border-block: 1px solid var(--line); }
+    .pf-grid .notes > :is(.ctl, .row, .pf-card, .statgrid) { order: 2; }
     .notes { border-right: 0; border-bottom: 1px solid var(--line); }
     .stage { min-height: 320px; }
     .hn-canvas { min-height: 360px; }
@@ -257,6 +443,10 @@
   import { KMeans, paintScene, hex } from '../scripts/kmeans';
   import * as C4 from '../scripts/c4';
   import { HNSW, makeEmbeddings, seeded, type Trace } from '../scripts/hnsw';
+  import { errorChart, dumbbells, sparkline } from '../scripts/forecast-charts';
+  import { pulseZones, pulseEval, pulseBoosts, pulseSetEnds } from '../data/pulse';
+  import { ds2Feeds, ds2Notes } from '../data/ds2';
+  import { gsap, reduced } from '../scripts/motion';
 
   const toast = (m: string) => dispatchEvent(new CustomEvent('toast', { detail: m }));
 
@@ -624,5 +814,100 @@
       if (e.isIntersecting) autoT = window.setInterval(() => { if (auto) search(0.1 + Math.random() * 0.8, 0.1 + Math.random() * 0.8); }, 4200);
       if (e.isIntersecting && auto) setTimeout(() => auto && search(0.5 + (Math.random() - .5) * .5, 0.5 + (Math.random() - .5) * .5), 600);
     }, { threshold: 0.25 }).observe(root);
+  }
+
+  /* ============================ PULSE CROWD FORECAST ============================ */
+  {
+    const root = document.getElementById('lab-pulse')!;
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)! as T;
+    const tIn = q<HTMLInputElement>('.pf-t'), play = q<HTMLButtonElement>('.pf-play'), spark = q<SVGSVGElement>('.pf-spark');
+    const byId = new Map(pulseZones.map((z) => [z.id, z]));
+    const name = (id: string) => byId.get(id)!.name;
+    const pct = (v: number) => `${Math.round(v * 100)}%`;
+    const TYPES: Record<string, string> = { stage: 'stage', bar: 'bar', food: 'food', water: 'water point', toilets: 'toilets', chill: 'chill area', sponsor: 'sponsor area', merch: 'merch', medical: 'medical', entrance: 'entrance', camping: 'camping' };
+    let selected = 'bp_bar_1', t = 0;
+    let board: { setTime(v: number): void; select(id: string): void } | null = null;
+    let at: ((z: (typeof pulseZones)[number], t: number) => [number, number, number]) | null = null;
+
+    errorChart(q('.pf-chart'), pulseEval, 'points');
+
+    function card() {
+      const z = byId.get(selected)!;
+      q('.pf-zn').textContent = z.name;
+      q('.pf-zc').textContent = `${TYPES[z.type] ?? z.type} · ${z.cap.toLocaleString('en')} people`;
+      q('.pf-now').textContent = `${pct(z.now)} now`;
+      const show = t > 0 ? t : 30, v = at ? at(z, show) : z.f[5];
+      q('.pf-fut').textContent = `+${Math.round(show)} min: ${pct(v[1])}` + (pct(v[0]) !== pct(v[2]) ? ` (${pct(v[0])}–${pct(v[2])})` : '');
+      const why: string[] = [];
+      for (const b of pulseBoosts) {
+        if (b.from === selected) why.push(`${b.because} Suggested ${b.title}, ${b.walk} min walk away.`);
+        if (b.to === selected) why.push(`Gets ${b.multiplier}× XP at +${b.inMinutes} min, to pull people from ${name(b.from)}.`);
+      }
+      for (const e of pulseSetEnds) {
+        if (e.zone === selected) why.push(`The set ends at +${e.inMinutes} min: ${pct(e.leave)} of the crowd leaves over 10 minutes.`);
+        if (e.to.includes(selected)) why.push(`Takes part of the crowd leaving ${name(e.zone)} at +${e.inMinutes} min.`);
+      }
+      q('.pf-why').textContent = why.join(' ');
+      if (at) sparkline(spark, z, t, at);
+    }
+    new ResizeObserver(() => at && sparkline(spark, byId.get(selected)!, t, at)).observe(spark);
+
+    let tween: ReturnType<typeof gsap.to> | null = null;
+    const setT = (v: number, fromSlider = false) => {
+      t = v;
+      if (!fromSlider) tIn.value = String(Math.round(v));
+      q('.pf-tv').textContent = String(Math.round(v));
+      board?.setTime(v);
+      card();
+    };
+    const stop = () => { tween?.kill(); tween = null; play.textContent = '▶ Play 30 minutes'; };
+    function run() {
+      if (tween) return stop();
+      const from = t >= 30 ? 0 : t;
+      if (reduced) return setT(30);
+      const o = { v: from };
+      play.textContent = '❚❚ Pause';
+      tween = gsap.to(o, { v: 30, duration: (30 - from) * 0.22, ease: 'none', onUpdate: () => setT(o.v), onComplete: stop });
+    }
+    tIn.addEventListener('input', () => { stop(); setT(+tIn.value, true); });
+    play.addEventListener('click', run);
+
+    async function init() {
+      const glOff = document.documentElement.classList.contains('no-gl');
+      const mod = await import('../scripts/crowd-forecast');
+      at = mod.at;
+      if (!glOff) {
+        try {
+          board = mod.createBoard({ canvas: q<HTMLCanvasElement>('.pf-canvas'), labels: q('.pf-labels'), reduced, onPick: (id) => { selected = id; card(); } });
+        } catch { board = null; }
+      }
+      if (!board) {
+        q('.pf-canvas').hidden = true;
+        q('.pf-legend').hidden = true;
+        q('.pf-nogl').hidden = false;
+      }
+      card();
+    }
+    card();
+    let started = false;
+    new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || started) return;
+      started = true;
+      init().then(() => { if (board && !reduced) setTimeout(() => { if (t === 0 && !tween) run(); }, 700); });
+    }, { rootMargin: '200px' }).observe(q('.pf-stage'));
+  }
+
+  /* ============================ DS2 RESULTS ============================ */
+  {
+    const root = document.getElementById('lab-ds2')!;
+    const note = root.querySelector<HTMLElement>('.ds-note')!;
+    const chart = dumbbells(root.querySelector<HTMLElement>('.ds-chart')!, ds2Feeds.filter((f) => f.city === 'murska'));
+    root.querySelectorAll<HTMLButtonElement>('.ds-city button').forEach((b) => b.addEventListener('click', () => {
+      root.querySelectorAll('.ds-city button').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-checked', 'false'); });
+      b.classList.add('on'); b.setAttribute('aria-checked', 'true');
+      const c = b.dataset.city as 'murska' | 'cluj';
+      chart.set(ds2Feeds.filter((f) => f.city === c));
+      note.textContent = ds2Notes[c];
+    }));
   }
 </script>
